@@ -290,6 +290,43 @@
     <div class="card">
       <div class="step-title">1. 에스커버 스토어에서 바로 검색</div>
       <p class="step-desc">자동으로 찾은 검색어예요. 다른 기종을 찾으시면 직접 수정할 수 있어요.</p>
+      <div id="ipadPicks" class="quick-picks" aria-label="아이패드 기종 빠른 선택">
+        <button type="button" class="pick-btn ipad-pick" data-kw="아이패드 프로">아이패드 프로</button>
+        <button type="button" class="pick-btn ipad-pick" data-kw="아이패드 에어">아이패드 에어</button>
+        <button type="button" class="pick-btn ipad-pick" data-kw="아이패드 미니">아이패드 미니</button>
+        <button type="button" class="pick-btn ipad-pick" data-kw="아이패드 11세대">아이패드 11세대</button>
+        <button type="button" class="pick-btn ipad-pick" data-kw="아이패드 10세대">아이패드 10세대</button>
+      </div>
+      <div id="ipadSelectWrap" class="iphone-select-wrap">
+        <label for="ipadSelect" class="iphone-select-label">전체 아이패드 기종 선택</label>
+        <select id="ipadSelect" class="iphone-select">
+          <option value="">-- 아이패드 기종을 선택하세요 --</option>
+          <optgroup label="아이패드 프로 (iPad Pro)">
+            <option value="아이패드 프로 13 M4">아이패드 프로 13 (M4)</option>
+            <option value="아이패드 프로 11 M4">아이패드 프로 11 (M4)</option>
+            <option value="아이패드 프로 12.9">아이패드 프로 12.9 (3~6세대)</option>
+            <option value="아이패드 프로 11">아이패드 프로 11 (1~4세대)</option>
+          </optgroup>
+          <optgroup label="아이패드 에어 (iPad Air)">
+            <option value="아이패드 에어 13">아이패드 에어 13 (M2/M3)</option>
+            <option value="아이패드 에어 11">아이패드 에어 11 (M2/M3)</option>
+            <option value="아이패드 에어 5세대">아이패드 에어 5세대</option>
+            <option value="아이패드 에어 4세대">아이패드 에어 4세대</option>
+          </optgroup>
+          <optgroup label="아이패드 미니 (iPad mini)">
+            <option value="아이패드 미니 7세대">아이패드 미니 7세대 (A17 Pro)</option>
+            <option value="아이패드 미니 6세대">아이패드 미니 6세대</option>
+            <option value="아이패드 미니 5세대">아이패드 미니 5세대</option>
+          </optgroup>
+          <optgroup label="아이패드 (기본형)">
+            <option value="아이패드 11세대">아이패드 11세대</option>
+            <option value="아이패드 10세대">아이패드 10세대</option>
+            <option value="아이패드 9세대">아이패드 9세대</option>
+            <option value="아이패드 8세대">아이패드 8세대</option>
+            <option value="아이패드 7세대">아이패드 7세대</option>
+          </optgroup>
+        </select>
+      </div>
       <div id="iphonePicks" class="quick-picks" aria-label="아이폰 기종 빠른 선택">
         <button type="button" class="pick-btn" data-kw="아이폰17 프로">아이폰17 프로</button>
         <button type="button" class="pick-btn" data-kw="아이폰17">아이폰17</button>
@@ -420,7 +457,9 @@
     const smsLink = document.getElementById('smsLink');
     if (smsLink) {
       const smsMsg = clean ? `${clean} 문의입니다.` : '상품 문의입니다.';
-      const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ? '&' : '?';
+      const uaNow = navigator.userAgent || '';
+      const isAppleTouch = /iPhone|iPad|iPod/i.test(uaNow) || (/Macintosh/i.test(uaNow) && navigator.maxTouchPoints > 1);
+      const sep = isAppleTouch ? '&' : '?';
       smsLink.href = `sms:010-5674-1140${sep}body=${encodeURIComponent(smsMsg)}`;
     }
   }
@@ -457,9 +496,15 @@
     const iphonePicks = document.getElementById('iphonePicks');
     const iphoneSelectWrap = document.getElementById('iphoneSelectWrap');
     const iphoneSelect = document.getElementById('iphoneSelect');
+    const ipadPicks = document.getElementById('ipadPicks');
+    const ipadSelectWrap = document.getElementById('ipadSelectWrap');
+    const ipadSelect = document.getElementById('ipadSelect');
     const isIphone = /iPhone/i.test(ua);
+    const isIpad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
 
     if (isIphone) {
+      ipadPicks.classList.remove('show');
+      ipadSelectWrap.classList.remove('show');
       badge.className = 'badge warn';
       badge.textContent = '아이폰 접속 확인';
       title.textContent = 'iPhone';
@@ -472,9 +517,26 @@
       document.querySelectorAll('.pick-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.kw === '아이폰16');
       });
+    } else if (isIpad) {
+      iphonePicks.classList.remove('show');
+      iphoneSelectWrap.classList.remove('show');
+      badge.className = 'badge warn';
+      badge.textContent = '아이패드 접속 확인';
+      title.textContent = 'iPad';
+      sub.textContent = '아이패드는 보안 정책상 세부 기종이 자동으로 표시되지 않아요. 아래에서 기종을 선택하거나 직접 입력해 주세요.';
+      ipadPicks.classList.add('show');
+      ipadSelectWrap.classList.add('show');
+      kwInput.value = '아이패드 에어';
+      ipadSelect.value = '아이패드 에어 11';
+      updateStoreTarget('아이패드 에어');
+      document.querySelectorAll('.pick-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.kw === '아이패드 에어');
+      });
     } else if (detectedModel) {
       iphonePicks.classList.remove('show');
       iphoneSelectWrap.classList.remove('show');
+      ipadPicks.classList.remove('show');
+      ipadSelectWrap.classList.remove('show');
       const shortKw = extractShortKeyword(detectedModel);
       badge.className = 'badge';
       badge.textContent = '내 기기 확인 완료';
@@ -485,6 +547,8 @@
     } else {
       iphonePicks.classList.remove('show');
       iphoneSelectWrap.classList.remove('show');
+      ipadPicks.classList.remove('show');
+      ipadSelectWrap.classList.remove('show');
       badge.className = 'badge warn';
       badge.textContent = '직접 입력 필요';
       title.textContent = '모델명 자동 확인 불가';
@@ -502,6 +566,8 @@
     });
     const sel = document.getElementById('iphoneSelect');
     if (sel) sel.value = kw;
+    const ipadSel = document.getElementById('ipadSelect');
+    if (ipadSel) ipadSel.value = kw;
   }
 
   document.querySelectorAll('.pick-btn').forEach((btn) => {
@@ -511,6 +577,11 @@
   });
 
   document.getElementById('iphoneSelect').addEventListener('change', (e) => {
+    const kw = e.target.value;
+    if (kw) applyIphoneChoice(kw);
+  });
+
+  document.getElementById('ipadSelect').addEventListener('change', (e) => {
     const kw = e.target.value;
     if (kw) applyIphoneChoice(kw);
   });
