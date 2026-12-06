@@ -372,19 +372,24 @@
       </div>
       <input id="kwInput" class="kw-input" type="text" value="m236" placeholder="예: m236, g900, 아이폰15" aria-label="검색할 기종">
       <a id="storeLink" class="btn btn-store" href="https://smartstore.naver.com/scover/search?q=m236" target="_blank" rel="noopener noreferrer">네이버 스마트스토어에서 m236 상품 보기</a>
-      <p class="link-note">네이버 스마트스토어(smartstore.naver.com/scover) 공식 링크입니다.</p>
+      <p class="link-note">에스커버 네이버 공식 스토어로 안전하게 연결됩니다.</p>
       <a id="coupangLink" class="btn btn-coupang" href="https://shop.coupang.com/scover7777/search?search=m236" target="_blank" rel="noopener noreferrer">쿠팡 에스커버에서 m236 상품 보기</a>
-      <p class="link-note">쿠팡 에스커버 샵(shop.coupang.com/scover7777) 공식 링크입니다.</p>
+      <p class="link-note">에스커버 쿠팡 공식 샵으로 안전하게 연결됩니다.</p>
     </div>
 
     <div class="card">
       <div class="step-title">2. 기종을 못 찾거나 도움이 필요하신가요?</div>
       <p class="step-desc">검색 결과가 없거나 호환 여부가 헷갈리시면 <span class="phone-num">010-5674-1140</span>으로 문자(SMS)나 전화로 편하게 문의해 주세요.</p>
-      <a class="btn btn-contact" href="sms:010-5674-1140">010-5674-1140 문자(SMS) 남기기</a>
+      <a id="smsLink" class="btn btn-contact" href="sms:010-5674-1140?body=%EC%83%81%ED%92%88%20%EB%AC%B8%EC%9D%98%EC%9E%85%EB%8B%88%EB%8B%A4.">010-5674-1140 문자(SMS) 남기기</a>
       <a class="btn btn-contact" href="tel:010-5674-1140">010-5674-1140 전화 연결하기</a>
+      <p class="link-note">평소 통화는 어려울 수 있습니다.<br>문자 남겨 주시면 확인 후 답변드리겠습니다 :)</p>
     </div>
 
     <button id="refreshBtn" class="btn btn-ghost" type="button">기기 다시 확인하기</button>
+    <div style="margin:14px auto 4px;padding-top:14px;border-top:1px solid rgba(184,134,45,0.18);text-align:center;color:#756b5d;font-size:11.5px;line-height:1.65;">
+      <div style="font-weight:700;color:#8a6118;letter-spacing:-0.01em;margin-bottom:3px;">특허 제10-2025-0197244호 · © SCOVER</div>
+      <div>본 시스템의 모든 권리와 저작권은 에스커버에 있으며,<br>무단 복제 및 도용 시 관련 법령에 따라 처벌될 수 있습니다.</div>
+    </div>
   </div>
 
 <script>
@@ -411,6 +416,12 @@
       link.textContent = '네이버 스마트스토어 홈으로 가기';
       coupang.href = 'https://shop.coupang.com/scover7777';
       coupang.textContent = '쿠팡 에스커버 샵 홈으로 가기';
+    }
+    const smsLink = document.getElementById('smsLink');
+    if (smsLink) {
+      const smsMsg = clean ? `${clean} 문의입니다.` : '상품 문의입니다.';
+      const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ? '&' : '?';
+      smsLink.href = `sms:010-5674-1140${sep}body=${encodeURIComponent(smsMsg)}`;
     }
   }
 
