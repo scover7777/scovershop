@@ -272,6 +272,35 @@
     font-size: 14px;
     font-weight: 600;
   }
+  .cand-box {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 13px;
+    border-radius: 12px;
+    background: var(--gold-soft);
+    border: 1px solid var(--gold);
+  }
+  .cand-head { font-size: 13px; font-weight: 700; color: var(--gold-text); }
+  .cand-list, .cand-zoom { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cand-zoom { display: none; }
+  .cand-pick { font-size: 14px; padding: 10px 14px; background: var(--card); }
+  .cand-toggle {
+    display: none; background: none; border: none; padding: 2px 0; text-align: left;
+    font-family: inherit; font-size: 12px; font-weight: 600; color: var(--muted);
+    text-decoration: underline; cursor: pointer;
+  }
+  .btn.is-off { background: #d1d5db; color: #6b7280; cursor: not-allowed; }
+  @media (prefers-color-scheme: dark) { .btn.is-off { background: #374151; color: #9ca3af; } }
+  .pick-hint { display: none; font-size: 12.5px; font-weight: 700; color: var(--warn); text-align: center; margin: 0; }
+  .pick-hint.nudge { animation: nudge 0.4s ease; }
+  @keyframes nudge { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .debug-card { display: none; }
+  .debug-out {
+    margin: 0; padding: 10px; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.45; white-space: pre-wrap; word-break: break-all;
+    max-height: 420px; overflow: auto; user-select: text; -webkit-user-select: text;
+  }
 </style>
 </head>
 <body>
@@ -289,7 +318,13 @@
 
     <div class="card">
       <div class="step-title">1. 에스커버 스토어에서 바로 검색</div>
-      <p class="step-desc">자동으로 찾은 검색어예요. 다른 기종을 찾으시면 직접 수정할 수 있어요.</p>
+      <p class="step-desc">자동으로 찾았거나 고르신 기종으로 검색해요. 다른 기종을 찾으시면 직접 수정할 수 있어요.</p>
+      <div id="candBox" class="cand-box" aria-live="polite">
+        <div id="candHead" class="cand-head">화면으로 추정한 후보예요.</div>
+        <div id="candList" class="cand-list"></div>
+        <button type="button" id="candZoomToggle" class="cand-toggle">화면 확대 모드를 쓰고 있다면 (후보 더 보기)</button>
+        <div id="candZoom" class="cand-zoom"></div>
+      </div>
       <div id="ipadPicks" class="quick-picks" aria-label="아이패드 기종 빠른 선택">
         <button type="button" class="pick-btn ipad-pick" data-kw="아이패드 프로">아이패드 프로</button>
         <button type="button" class="pick-btn ipad-pick" data-kw="아이패드 에어">아이패드 에어</button>
@@ -298,25 +333,34 @@
         <button type="button" class="pick-btn ipad-pick" data-kw="아이패드 10세대">아이패드 10세대</button>
       </div>
       <div id="ipadSelectWrap" class="iphone-select-wrap">
-        <label for="ipadSelect" class="iphone-select-label">전체 아이패드 기종 선택</label>
+        <label for="ipadSelect" id="ipadSelectLabel" class="iphone-select-label">전체 아이패드 기종 선택</label>
         <select id="ipadSelect" class="iphone-select">
           <option value="">-- 아이패드 기종을 선택하세요 --</option>
           <optgroup label="아이패드 프로 (iPad Pro)">
-            <option value="아이패드 프로 13 M4">아이패드 프로 13 (M4)</option>
-            <option value="아이패드 프로 11 M4">아이패드 프로 11 (M4)</option>
+            <option value="아이패드 프로 13 M4">아이패드 프로 13 (M4/M5)</option>
+            <option value="아이패드 프로 11 M4">아이패드 프로 11 (M4/M5)</option>
             <option value="아이패드 프로 12.9">아이패드 프로 12.9 (3~6세대)</option>
             <option value="아이패드 프로 11">아이패드 프로 11 (1~4세대)</option>
+            <option value="아이패드 프로 10.5">아이패드 프로 10.5</option>
+            <option value="아이패드 프로 9.7">아이패드 프로 9.7</option>
           </optgroup>
           <optgroup label="아이패드 에어 (iPad Air)">
-            <option value="아이패드 에어 13">아이패드 에어 13 (M2/M3)</option>
-            <option value="아이패드 에어 11">아이패드 에어 11 (M2/M3)</option>
+            <option value="아이패드 에어 13">아이패드 에어 13 (M2/M3/M4)</option>
+            <option value="아이패드 에어 11">아이패드 에어 11 (M2/M3/M4)</option>
             <option value="아이패드 에어 5세대">아이패드 에어 5세대</option>
             <option value="아이패드 에어 4세대">아이패드 에어 4세대</option>
+            <option value="아이패드 에어 3세대">아이패드 에어 3세대</option>
+            <option value="아이패드 에어 2세대">아이패드 에어 2세대</option>
+            <option value="아이패드 에어 1세대">아이패드 에어 1세대</option>
           </optgroup>
           <optgroup label="아이패드 미니 (iPad mini)">
             <option value="아이패드 미니 7세대">아이패드 미니 7세대 (A17 Pro)</option>
             <option value="아이패드 미니 6세대">아이패드 미니 6세대</option>
             <option value="아이패드 미니 5세대">아이패드 미니 5세대</option>
+            <option value="아이패드 미니 4세대">아이패드 미니 4세대</option>
+            <option value="아이패드 미니 3세대">아이패드 미니 3세대</option>
+            <option value="아이패드 미니 2세대">아이패드 미니 2세대</option>
+            <option value="아이패드 미니 1세대">아이패드 미니 1세대</option>
           </optgroup>
           <optgroup label="아이패드 (기본형)">
             <option value="아이패드 11세대">아이패드 11세대</option>
@@ -324,6 +368,11 @@
             <option value="아이패드 9세대">아이패드 9세대</option>
             <option value="아이패드 8세대">아이패드 8세대</option>
             <option value="아이패드 7세대">아이패드 7세대</option>
+            <option value="아이패드 6세대">아이패드 6세대</option>
+            <option value="아이패드 5세대">아이패드 5세대</option>
+            <option value="아이패드 4세대">아이패드 4세대</option>
+            <option value="아이패드 3세대">아이패드 3세대</option>
+            <option value="아이패드 2세대">아이패드 2세대</option>
           </optgroup>
         </select>
       </div>
@@ -336,14 +385,19 @@
         <button type="button" class="pick-btn" data-kw="아이폰14">아이폰14</button>
       </div>
       <div id="iphoneSelectWrap" class="iphone-select-wrap">
-        <label for="iphoneSelect" class="iphone-select-label">전체 아이폰 기종 선택 (아이폰4 ~ 최신)</label>
+        <label for="iphoneSelect" id="iphoneSelectLabel" class="iphone-select-label">전체 아이폰 기종 선택 (아이폰4 ~ 최신)</label>
         <select id="iphoneSelect" class="iphone-select">
           <option value="">-- 아이폰 기종을 선택하세요 --</option>
+          <optgroup label="아이폰 18 시리즈">
+            <option value="아이폰18 프로 맥스">아이폰18 프로 맥스</option>
+            <option value="아이폰18 프로">아이폰18 프로</option>
+          </optgroup>
           <optgroup label="아이폰 17 시리즈">
             <option value="아이폰17 프로 맥스">아이폰17 프로 맥스</option>
             <option value="아이폰17 프로">아이폰17 프로</option>
-            <option value="아이폰17 에어">아이폰17 에어</option>
+            <option value="아이폰17 에어">아이폰 에어 (아이폰17 에어)</option>
             <option value="아이폰17">아이폰17</option>
+            <option value="아이폰17e">아이폰17e</option>
           </optgroup>
           <optgroup label="아이폰 16 시리즈">
             <option value="아이폰16 프로 맥스">아이폰16 프로 맥스</option>
@@ -407,6 +461,44 @@
           </optgroup>
         </select>
       </div>
+      <div id="tabSelectWrap" class="iphone-select-wrap">
+        <label for="tabSelect" class="iphone-select-label">갤럭시탭 기종 선택 (목록에 없으면 아래에 모델 번호 입력)</label>
+        <select id="tabSelect" class="iphone-select">
+          <option value="">-- 갤럭시탭 기종을 선택하세요 --</option>
+          <optgroup label="갤럭시탭 S12 시리즈">
+            <option value="x940">갤럭시탭 S12 울트라 (X940 · 5G X946)</option>
+            <option value="x840">갤럭시탭 S12+ (X840 · 5G X846)</option>
+          </optgroup>
+          <optgroup label="갤럭시탭 S11 시리즈">
+            <option value="x930">갤럭시탭 S11 울트라 (X930 · 5G X936)</option>
+            <option value="x730">갤럭시탭 S11 (X730 · 5G X736)</option>
+          </optgroup>
+          <optgroup label="갤럭시탭 S10 시리즈">
+            <option value="x920">갤럭시탭 S10 울트라 (X920 · 5G X926)</option>
+            <option value="x820">갤럭시탭 S10+ (X820 · 5G X826)</option>
+            <option value="x620">갤럭시탭 S10 FE+ (X620 · 5G X626)</option>
+            <option value="x520">갤럭시탭 S10 FE (X520 · 5G X526)</option>
+            <option value="x400">갤럭시탭 S10 라이트 (X400)</option>
+          </optgroup>
+          <optgroup label="갤럭시탭 S9 시리즈">
+            <option value="x910">갤럭시탭 S9 울트라 (X910 · 5G X916)</option>
+            <option value="x810">갤럭시탭 S9+ (X810 · 5G X816)</option>
+            <option value="x710">갤럭시탭 S9 (X710 · 5G X716)</option>
+            <option value="x610">갤럭시탭 S9 FE+ (X610 · 5G X616)</option>
+            <option value="x510">갤럭시탭 S9 FE (X510 · 5G X516)</option>
+          </optgroup>
+          <optgroup label="갤럭시탭 S8 시리즈">
+            <option value="x900">갤럭시탭 S8 울트라 (X900 · 5G X906)</option>
+            <option value="x800">갤럭시탭 S8+ (X800 · 5G X806)</option>
+            <option value="x700">갤럭시탭 S8 (X700 · 5G X706)</option>
+          </optgroup>
+        </select>
+      </div>
+      <div id="galaxyGuide" style="display:none;margin-bottom:12px;padding:12px 13px;border-radius:12px;background:#fbf7ee;border:1px solid rgba(184,134,45,0.22);font-size:12.5px;line-height:1.55;color:#5e5243;">
+        <div style="font-weight:700;color:#8a6118;margin-bottom:5px;">📱 갤럭시 모델 번호 확인 방법</div>
+        <div style="margin-bottom:6px;"><b>설정(⚙️) → 태블릿 정보(휴대전화 정보) → '모델 번호'</b>에서 SM-으로 시작하는 번호를 확인해 아래 입력창에 적어 주세요. (예: SM-X940N → x940)</div>
+        <div id="galaxyTabTip" style="display:none;font-size:11.5px;color:#7a6f61;line-height:1.45;">※ 태블릿은 'PC 버전'으로 열리면 모델이 자동으로 보이지 않아요. 삼성 인터넷은 메뉴(≡)에서 <b>PC 버전 보기</b>를, 크롬은 메뉴(⋮)에서 <b>데스크톱 사이트</b>를 끈 뒤 아래 <b>기기 다시 확인하기</b>를 눌러 보세요. 자동으로 인식될 수 있어요.</div>
+      </div>
       <div id="appleGuide" style="display:none;margin-bottom:12px;padding:12px 13px;border-radius:12px;background:#fbf7ee;border:1px solid rgba(184,134,45,0.22);font-size:12.5px;line-height:1.55;color:#5e5243;">
         <div style="font-weight:700;color:#8a6118;margin-bottom:5px;">📱 내 아이폰·아이패드 기종이 헷갈리실 때</div>
         <div style="margin-bottom:8px;"><b>설정(⚙️) → 일반 → 정보 → '모델명'</b>에서 바로 확인하실 수 있어요!</div>
@@ -414,10 +506,11 @@
         <a href="https://whatismyphonemodel.com/what-iphone-do-i-have" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;padding:9px 10px;border-radius:10px;background:#fff;border:1px solid rgba(184,134,45,0.35);color:#8a6118;font-weight:700;font-size:12.5px;text-decoration:none;margin-bottom:6px;">🔍 웹에서 내 기종 추론해 보기 (참고용)</a>
         <div style="font-size:11.5px;color:#7a6f61;line-height:1.45;">※ 화면 크기·iOS 버전 기반 추론이므로 동일 크기 기종이 함께 표시되거나 <b>완전하지 않을 수 있습니다.</b> 가장 정확한 기종은 위 <b>설정 → 일반 → 정보</b>에서 확인해 주세요.</div>
       </div>
-      <input id="kwInput" class="kw-input" type="text" value="m236" placeholder="예: m236, g900, 아이폰15" aria-label="검색할 기종">
-      <a id="storeLink" class="btn btn-store" href="https://smartstore.naver.com/scover/search?q=m236" target="_blank" rel="noopener noreferrer">네이버 스마트스토어에서 m236 상품 보기</a>
+      <input id="kwInput" class="kw-input" type="text" value="" placeholder="예: s24, x940, 아이폰15" aria-label="검색할 기종">
+      <p id="pickHint" class="pick-hint">기종을 고르거나 입력하시면 아래 버튼이 열려요.</p>
+      <a id="storeLink" class="btn btn-store is-off" aria-disabled="true" tabindex="-1" target="_blank" rel="noopener noreferrer">네이버 스마트스토어 (기종을 먼저 골라 주세요)</a>
       <p class="link-note">에스커버 네이버 공식 스토어로 안전하게 연결됩니다.</p>
-      <a id="coupangLink" class="btn btn-coupang" href="https://shop.coupang.com/scover7777/search?search=m236" target="_blank" rel="noopener noreferrer">쿠팡 에스커버에서 m236 상품 보기</a>
+      <a id="coupangLink" class="btn btn-coupang is-off" aria-disabled="true" tabindex="-1" target="_blank" rel="noopener noreferrer">쿠팡 에스커버 (기종을 먼저 골라 주세요)</a>
       <p class="link-note">에스커버 쿠팡 공식 샵으로 안전하게 연결됩니다.</p>
     </div>
 
@@ -430,13 +523,152 @@
     </div>
 
     <button id="refreshBtn" class="btn btn-ghost" type="button">기기 다시 확인하기</button>
+    <div id="debugCard" class="card debug-card">
+      <div class="step-title">기기 판별 값 (점검용)</div>
+      <p class="step-desc">이 값은 이 화면에만 보이고 어디로도 전송되지 않아요.</p>
+      <pre id="debugOut" class="debug-out"></pre>
+      <button id="debugCopy" class="btn btn-contact" type="button">값 복사하기</button>
+    </div>
     <div style="margin:14px auto 4px;padding-top:14px;border-top:1px solid rgba(184,134,45,0.18);text-align:center;color:#756b5d;font-size:11.5px;line-height:1.65;">
-      <div style="font-weight:700;color:#8a6118;letter-spacing:-0.01em;margin-bottom:3px;">특허 제10-2025-0197244호 · © SCOVER</div>
+      <div id="footerMark" style="font-weight:700;color:#8a6118;letter-spacing:-0.01em;margin-bottom:3px;">특허 제10-2025-0197244호 · © SCOVER</div>
       <div>본 시스템의 모든 권리와 저작권은 에스커버에 있으며,<br>무단 복제 및 도용 시 관련 법령에 따라 처벌될 수 있습니다.</div>
     </div>
   </div>
 
 <script>
+/* ===== SCOVER 기기 확인 v2 (2026-12) =====
+   - 외부로 아무것도 보내지 않아요. 모든 판별은 이 기기 안에서만 해요.
+   - 권한 창(카메라·위치 등)을 띄우는 기능은 쓰지 않아요.
+   - 디버그 보기: 주소 끝에 ?debug=1 또는 맨 아래 특허·저작권 줄을 5번 연속 탭 */
+
+  /* ---------- 아이폰 기종표 ----------
+     w×h: 세로 화면의 CSS 포인트, dpr: 배율, hz: 120이면 프로모션,
+     min/max: 그 기종이 쓸 수 있는 iOS 범위, isl: 다이내믹 아일랜드 */
+  const IPHONES = [
+    { kw: '아이폰18 프로 맥스', w: 440, h: 956, dpr: 3, hz: 120, min: 27, isl: 1 },
+    { kw: '아이폰18 프로',     w: 402, h: 874, dpr: 3, hz: 120, min: 27, isl: 1 },
+    { kw: '아이폰17 프로 맥스', w: 440, h: 956, dpr: 3, hz: 120, min: 26, isl: 1 },
+    { kw: '아이폰17 프로',     w: 402, h: 874, dpr: 3, hz: 120, min: 26, isl: 1 },
+    { kw: '아이폰17 에어',     w: 420, h: 912, dpr: 3, hz: 120, min: 26, isl: 1 },
+    { kw: '아이폰17',         w: 402, h: 874, dpr: 3, hz: 120, min: 26, isl: 1 },
+    { kw: '아이폰17e',        w: 390, h: 844, dpr: 3, hz: 60,  min: 26.3 },
+    { kw: '아이폰16 프로 맥스', w: 440, h: 956, dpr: 3, hz: 120, min: 18, isl: 1 },
+    { kw: '아이폰16 프로',     w: 402, h: 874, dpr: 3, hz: 120, min: 18, isl: 1 },
+    { kw: '아이폰16 플러스',   w: 430, h: 932, dpr: 3, hz: 60,  min: 18, isl: 1 },
+    { kw: '아이폰16',         w: 393, h: 852, dpr: 3, hz: 60,  min: 18, isl: 1 },
+    { kw: '아이폰16e',        w: 390, h: 844, dpr: 3, hz: 60,  min: 18.3 },
+    { kw: '아이폰15 프로 맥스', w: 430, h: 932, dpr: 3, hz: 120, min: 17, isl: 1 },
+    { kw: '아이폰15 프로',     w: 393, h: 852, dpr: 3, hz: 120, min: 17, isl: 1 },
+    { kw: '아이폰15 플러스',   w: 430, h: 932, dpr: 3, hz: 60,  min: 17, isl: 1 },
+    { kw: '아이폰15',         w: 393, h: 852, dpr: 3, hz: 60,  min: 17, isl: 1 },
+    { kw: '아이폰14 프로 맥스', w: 430, h: 932, dpr: 3, hz: 120, min: 16, isl: 1 },
+    { kw: '아이폰14 프로',     w: 393, h: 852, dpr: 3, hz: 120, min: 16, isl: 1 },
+    { kw: '아이폰14 플러스',   w: 428, h: 926, dpr: 3, hz: 60,  min: 16 },
+    { kw: '아이폰14',         w: 390, h: 844, dpr: 3, hz: 60,  min: 16 },
+    { kw: '아이폰13 프로 맥스', w: 428, h: 926, dpr: 3, hz: 120, min: 15 },
+    { kw: '아이폰13 프로',     w: 390, h: 844, dpr: 3, hz: 120, min: 15 },
+    { kw: '아이폰13',         w: 390, h: 844, dpr: 3, hz: 60,  min: 15 },
+    { kw: '아이폰13 미니',     w: 375, h: 812, dpr: 3, hz: 60,  min: 15 },
+    { kw: '아이폰SE3',        w: 375, h: 667, dpr: 2, hz: 60,  min: 15.4, p3: 1 },
+    { kw: '아이폰12 프로 맥스', w: 428, h: 926, dpr: 3, hz: 60,  min: 14 },
+    { kw: '아이폰12 프로',     w: 390, h: 844, dpr: 3, hz: 60,  min: 14 },
+    { kw: '아이폰12',         w: 390, h: 844, dpr: 3, hz: 60,  min: 14 },
+    { kw: '아이폰12 미니',     w: 375, h: 812, dpr: 3, hz: 60,  min: 14 },
+    { kw: '아이폰SE2',        w: 375, h: 667, dpr: 2, hz: 60,  min: 13.4, p3: 1 },
+    { kw: '아이폰11 프로 맥스', w: 414, h: 896, dpr: 3, hz: 60,  min: 13 },
+    { kw: '아이폰11 프로',     w: 375, h: 812, dpr: 3, hz: 60,  min: 13 },
+    { kw: '아이폰11',         w: 414, h: 896, dpr: 2, hz: 60,  min: 13 },
+    { kw: '아이폰XS 맥스',     w: 414, h: 896, dpr: 3, hz: 60,  min: 12, max: 18 },
+    { kw: '아이폰XS',         w: 375, h: 812, dpr: 3, hz: 60,  min: 12, max: 18 },
+    { kw: '아이폰XR',         w: 414, h: 896, dpr: 2, hz: 60,  min: 12, max: 18 },
+    { kw: '아이폰X',          w: 375, h: 812, dpr: 3, hz: 60,  min: 11, max: 16 },
+    { kw: '아이폰8 플러스',    w: 414, h: 736, dpr: 3, hz: 60,  min: 11, max: 16 },
+    { kw: '아이폰8',          w: 375, h: 667, dpr: 2, hz: 60,  min: 11, max: 16, p3: 1 },
+    { kw: '아이폰7 플러스',    w: 414, h: 736, dpr: 3, hz: 60,  min: 10, max: 15 },
+    { kw: '아이폰7',          w: 375, h: 667, dpr: 2, hz: 60,  min: 10, max: 15, p3: 1 },
+    { kw: '아이폰6s 플러스',   w: 414, h: 736, dpr: 3, hz: 60,  min: 9,  max: 15 },
+    { kw: '아이폰6s',         w: 375, h: 667, dpr: 2, hz: 60,  min: 9,  max: 15, p3: 0 },
+    { kw: '아이폰6 플러스',    w: 414, h: 736, dpr: 3, hz: 60,  min: 8,  max: 12 },
+    { kw: '아이폰6',          w: 375, h: 667, dpr: 2, hz: 60,  min: 8,  max: 12, p3: 0 },
+    { kw: '아이폰SE',         w: 320, h: 568, dpr: 2, hz: 60,  min: 9.3, max: 15 },
+    { kw: '아이폰5s',         w: 320, h: 568, dpr: 2, hz: 60,  min: 7,  max: 12 },
+    { kw: '아이폰5c',         w: 320, h: 568, dpr: 2, hz: 60,  min: 7,  max: 10 },
+    { kw: '아이폰5',          w: 320, h: 568, dpr: 2, hz: 60,  min: 6,  max: 10 },
+    { kw: '아이폰4s',         w: 320, h: 480, dpr: 2, hz: 60,  min: 5,  max: 9 },
+    { kw: '아이폰4',          w: 320, h: 480, dpr: 2, hz: 60,  min: 4,  max: 7 }
+  ];
+
+  /* '화면 확대(디스플레이 확대)' 모드를 켜면 큰 기종이 작은 화면처럼 보여요.
+     확실히 알려진 경우만 넣었어요. */
+  const IPHONE_ZOOM = [
+    { w: 375, h: 667, dpr: 3, kws: ['아이폰8 플러스', '아이폰7 플러스', '아이폰6s 플러스', '아이폰6 플러스'] },
+    { w: 375, h: 812, dpr: 2, kws: ['아이폰11', '아이폰XR'] },
+    { w: 375, h: 812, dpr: 3, kws: ['아이폰16 플러스', '아이폰15 프로 맥스', '아이폰15 플러스', '아이폰14 프로 맥스', '아이폰14 플러스', '아이폰13 프로 맥스', '아이폰12 프로 맥스', '아이폰11 프로 맥스', '아이폰XS 맥스'] },
+    { w: 320, h: 693, dpr: 3, kws: ['아이폰17e', '아이폰16', '아이폰16e', '아이폰15 프로', '아이폰15', '아이폰14 프로', '아이폰14', '아이폰13 프로', '아이폰13', '아이폰13 미니', '아이폰12 프로', '아이폰12', '아이폰12 미니'] }
+  ];
+
+  /* ---------- 아이패드 기종표 ---------- */
+  const IPADS = [
+    { kw: '아이패드 프로 13 M4',   label: '아이패드 프로 13 (M4/M5)', w: 1032, h: 1376, hz: 120, min: 17.5 },
+    { kw: '아이패드 프로 11 M4',   label: '아이패드 프로 11 (M4/M5)', w: 834,  h: 1210, hz: 120, min: 17.5 },
+    { kw: '아이패드 에어 13',      label: '아이패드 에어 13 (M2~M4)', w: 1024, h: 1366, hz: 60,  min: 17.4 },
+    { kw: '아이패드 에어 11',      label: '아이패드 에어 11 (M2~M4)', w: 820,  h: 1180, hz: 60,  min: 17.4 },
+    { kw: '아이패드 11세대',       label: '아이패드 11세대 (A16)',     w: 820,  h: 1180, hz: 60,  min: 18.3 },
+    { kw: '아이패드 미니 7세대',    label: '아이패드 미니 7세대',        w: 744,  h: 1133, hz: 60,  min: 18 },
+    { kw: '아이패드 프로 12.9',    label: '아이패드 프로 12.9 (3~6세대)', w: 1024, h: 1366, hz: 120, min: 12.1 },
+    { kw: '아이패드 프로 11',      label: '아이패드 프로 11 (1~4세대)',  w: 834,  h: 1194, hz: 120, min: 12.1 },
+    { kw: '아이패드 10세대',       label: '아이패드 10세대',           w: 820,  h: 1180, hz: 60,  min: 16 },
+    { kw: '아이패드 에어 5세대',    label: '아이패드 에어 5세대',        w: 820,  h: 1180, hz: 60,  min: 15.4 },
+    { kw: '아이패드 미니 6세대',    label: '아이패드 미니 6세대',        w: 744,  h: 1133, hz: 60,  min: 15 },
+    { kw: '아이패드 에어 4세대',    label: '아이패드 에어 4세대',        w: 820,  h: 1180, hz: 60,  min: 14 },
+    { kw: '아이패드 9세대',        label: '아이패드 9세대',            w: 810,  h: 1080, hz: 60,  min: 15 },
+    { kw: '아이패드 8세대',        label: '아이패드 8세대',            w: 810,  h: 1080, hz: 60,  min: 14 },
+    { kw: '아이패드 7세대',        label: '아이패드 7세대',            w: 810,  h: 1080, hz: 60,  min: 13.1, max: 18 },
+    { kw: '아이패드 에어 3세대',    label: '아이패드 에어 3세대',        w: 834,  h: 1112, hz: 60,  min: 12.2 },
+    { kw: '아이패드 프로 10.5',    label: '아이패드 프로 10.5',         w: 834,  h: 1112, hz: 120, min: 10.3, max: 17 },
+    /* 768×1024 @2 묶음: 화면이 같아서 색 범위(P3)와 iOS 범위로만 가를 수 있어요.
+       미니(7.9형)와 9.7형은 웹에서 구분되지 않아 크기를 이름에 같이 적었어요. */
+    { kw: '아이패드 미니 5세대',    label: '아이패드 미니 5세대 (7.9형)', w: 768, h: 1024, hz: 60, min: 12.2, p3: 1 },
+    { kw: '아이패드 프로 9.7',     label: '아이패드 프로 9.7',          w: 768, h: 1024, hz: 60, min: 9.3, max: 16, p3: 1 },
+    { kw: '아이패드 6세대',        label: '아이패드 6세대 (9.7형)',      w: 768, h: 1024, hz: 60, min: 11.3, max: 17, p3: 0 },
+    { kw: '아이패드 5세대',        label: '아이패드 5세대 (9.7형)',      w: 768, h: 1024, hz: 60, min: 10.3, max: 16, p3: 0 },
+    { kw: '아이패드 미니 4세대',    label: '아이패드 미니 4세대 (7.9형)', w: 768, h: 1024, hz: 60, min: 9,  max: 15, p3: 0 },
+    { kw: '아이패드 에어 2세대',    label: '아이패드 에어 2세대 (9.7형)', w: 768, h: 1024, hz: 60, min: 8.1, max: 15, p3: 0 },
+    { kw: '아이패드 미니 3세대',    label: '아이패드 미니 3세대 (7.9형)', w: 768, h: 1024, hz: 60, min: 8.1, max: 12, p3: 0 },
+    { kw: '아이패드 미니 2세대',    label: '아이패드 미니 2세대 (7.9형)', w: 768, h: 1024, hz: 60, min: 7,  max: 12, p3: 0 },
+    { kw: '아이패드 에어 1세대',    label: '아이패드 에어 1세대 (9.7형)', w: 768, h: 1024, hz: 60, min: 7,  max: 12, p3: 0 },
+    { kw: '아이패드 4세대',        label: '아이패드 4세대 (9.7형)',      w: 768, h: 1024, hz: 60, min: 6,  max: 10, p3: 0 },
+    { kw: '아이패드 3세대',        label: '아이패드 3세대 (9.7형)',      w: 768, h: 1024, hz: 60, min: 5.1, max: 9, p3: 0 },
+    { kw: '아이패드 미니 1세대',    label: '아이패드 미니 1세대 (7.9형)', w: 768, h: 1024, dpr: 1, hz: 60, min: 6, max: 9, p3: 0 },
+    { kw: '아이패드 2세대',        label: '아이패드 2세대 (9.7형)',      w: 768, h: 1024, dpr: 1, hz: 60, min: 4.3, max: 9, p3: 0 }
+  ];
+
+  /* ---------- 갤럭시탭 (빠른 선택용 이름) ---------- */
+  const TAB_NAMES = {
+    x940: '갤럭시탭 S12 울트라', x946: '갤럭시탭 S12 울트라 5G',
+    x840: '갤럭시탭 S12+', x846: '갤럭시탭 S12+ 5G',
+    x930: '갤럭시탭 S11 울트라', x936: '갤럭시탭 S11 울트라 5G',
+    x730: '갤럭시탭 S11', x736: '갤럭시탭 S11 5G',
+    x920: '갤럭시탭 S10 울트라', x926: '갤럭시탭 S10 울트라 5G',
+    x820: '갤럭시탭 S10+', x826: '갤럭시탭 S10+ 5G',
+    x620: '갤럭시탭 S10 FE+', x626: '갤럭시탭 S10 FE+ 5G',
+    x520: '갤럭시탭 S10 FE', x526: '갤럭시탭 S10 FE 5G',
+    x400: '갤럭시탭 S10 라이트',
+    x910: '갤럭시탭 S9 울트라', x916: '갤럭시탭 S9 울트라 5G',
+    x810: '갤럭시탭 S9+', x816: '갤럭시탭 S9+ 5G',
+    x710: '갤럭시탭 S9', x716: '갤럭시탭 S9 5G',
+    x610: '갤럭시탭 S9 FE+', x616: '갤럭시탭 S9 FE+ 5G',
+    x510: '갤럭시탭 S9 FE', x516: '갤럭시탭 S9 FE 5G',
+    x900: '갤럭시탭 S8 울트라', x906: '갤럭시탭 S8 울트라 5G',
+    x800: '갤럭시탭 S8+', x806: '갤럭시탭 S8+ 5G',
+    x700: '갤럭시탭 S8', x706: '갤럭시탭 S8 5G'
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const info = {};          // 디버그 보기에 보여줄 값
+  let state = { kind: '', picked: '' };
+  let applePlan = null;     // 아이폰/아이패드 후보 계산용
+
   function extractShortKeyword(model) {
     if (!model) return '';
     const codeMatch = model.match(/(?:SM|LM|LGM|LG)-?([A-Z]\d{3})/i);
@@ -446,22 +678,33 @@
     return model.toLowerCase();
   }
 
+  /* 직접 입력한 'SM-X940N' 같은 값은 핵심 코드 'x940'으로 바꿔서 검색해요 */
+  function toSearchKeyword(raw) {
+    const clean = (raw || '').trim();
+    if (/^(?:SM|LM|LGM|LG)-?[A-Z]\d{3}/i.test(clean)) return extractShortKeyword(clean);
+    return clean;
+  }
+
   function updateStoreTarget(keyword) {
-    const clean = (keyword || '').trim();
-    const link = document.getElementById('storeLink');
-    const coupang = document.getElementById('coupangLink');
+    const clean = toSearchKeyword(keyword);
+    const link = $('storeLink');
+    const coupang = $('coupangLink');
     if (clean) {
       link.href = `https://smartstore.naver.com/scover/search?q=${encodeURIComponent(clean)}`;
       link.textContent = `네이버 스마트스토어에서 ${clean} 상품 보기`;
       coupang.href = `https://shop.coupang.com/scover7777/search?search=${encodeURIComponent(clean)}`;
       coupang.textContent = `쿠팡 에스커버에서 ${clean} 상품 보기`;
+      [link, coupang].forEach((a) => { a.classList.remove('is-off'); a.removeAttribute('aria-disabled'); a.removeAttribute('tabindex'); });
+      $('pickHint').style.display = 'none';
     } else {
-      link.href = 'https://smartstore.naver.com/scover';
-      link.textContent = '네이버 스마트스토어 홈으로 가기';
-      coupang.href = 'https://shop.coupang.com/scover7777';
-      coupang.textContent = '쿠팡 에스커버 샵 홈으로 가기';
+      link.removeAttribute('href');
+      coupang.removeAttribute('href');
+      link.textContent = '네이버 스마트스토어 (기종을 먼저 골라 주세요)';
+      coupang.textContent = '쿠팡 에스커버 (기종을 먼저 골라 주세요)';
+      [link, coupang].forEach((a) => { a.classList.add('is-off'); a.setAttribute('aria-disabled', 'true'); a.setAttribute('tabindex', '-1'); });
+      $('pickHint').style.display = 'block';
     }
-    const smsLink = document.getElementById('smsLink');
+    const smsLink = $('smsLink');
     if (smsLink) {
       const smsMsg = clean ? `${clean} 문의입니다.` : '상품 문의입니다.';
       const uaNow = navigator.userAgent || '';
@@ -482,131 +725,379 @@
     return '';
   }
 
+  /* iOS 버전: 사파리 26부터 주소창 정보의 OS 버전이 18_6으로 고정돼서, Version/xx 값도 같이 봐요 */
+  function parseIosVersion(ua) {
+    let os = 0, saf = 0;
+    const m = ua.match(/OS (\d+)[_.](\d+)/);
+    if (m) os = parseFloat(m[1] + '.' + m[2]);
+    const isSafari = !/CriOS|FxiOS|EdgiOS|OPiOS|KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+    const v = ua.match(/Version\/(\d+)(?:\.(\d+))?/);
+    if (isSafari && v) saf = parseFloat(v[1] + '.' + (v[2] || '0'));
+    return Math.max(os, saf) || 0;
+  }
+
+  function measureSafeArea() {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
+      'padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);';
+    document.body.appendChild(probe);
+    const cs = getComputedStyle(probe);
+    const r = {
+      top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0,
+      left: parseFloat(cs.paddingLeft) || 0, right: parseFloat(cs.paddingRight) || 0
+    };
+    probe.remove();
+    return r;
+  }
+
+  /* 화면 갱신 속도 측정 (약 1초). 120Hz가 나오면 프로모션 기종이 확실해요.
+     60Hz가 나와도 아닌 건 아니에요(사파리 설정·저전력 모드로 60에 묶일 수 있어요). */
+  function measureHz() {
+    return new Promise((resolve) => {
+      if (!window.requestAnimationFrame) return resolve(0);
+      const times = [];
+      let start = 0;
+      function tick(t) {
+        if (!start) start = t;
+        times.push(t);
+        if (t - start < 1000 && times.length < 240) requestAnimationFrame(tick);
+        else {
+          const d = [];
+          for (let i = 1; i < times.length; i++) d.push(times[i] - times[i - 1]);
+          d.sort((a, b) => a - b);
+          const med = d.length ? d[Math.floor(d.length / 2)] : 0;
+          resolve(med ? Math.round(1000 / med) : 0);
+        }
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function screenPortrait() {
+    const a = Math.round(screen.width), b = Math.round(screen.height);
+    return { w: Math.min(a, b), h: Math.max(a, b) };
+  }
+
+  function iosOk(d, ver) {
+    if (!ver) return true;
+    if (d.min && ver + 0.001 < d.min) return false;
+    if (d.max && ver >= d.max + 1) return false;
+    return true;
+  }
+
+  /* 아이폰 후보 계산 */
+  function iphoneCandidates(sig) {
+    const sameSize = IPHONES.filter((d) => d.w === sig.w && d.h === sig.h && d.dpr === sig.dpr);
+    let main = sameSize.filter((d) => iosOk(d, sig.ios));
+    if (!main.length) main = sameSize;
+    if (sig.p3 !== null) {
+      const g = main.filter((d) => d.p3 === undefined || !!d.p3 === sig.p3);
+      if (g.length) main = g;
+    }
+    if (sig.hz >= 90) {
+      const pro = main.filter((d) => d.hz >= 120);
+      if (pro.length) main = pro;
+    }
+    let zoom = [];
+    IPHONE_ZOOM.forEach((z) => {
+      if (z.w === sig.w && z.h === sig.h && z.dpr === sig.dpr) {
+        z.kws.forEach((kw) => {
+          const d = IPHONES.find((x) => x.kw === kw);
+          if (d && iosOk(d, sig.ios) && !main.includes(d) && !(sig.hz >= 90 && d.hz < 120)) zoom.push(d);
+        });
+      }
+    });
+    if (!main.length && zoom.length) { main = zoom; zoom = []; }
+    return { main: main.map((d) => ({ kw: d.kw, label: d.kw })), zoom: zoom.map((d) => ({ kw: d.kw, label: d.kw })) };
+  }
+
+  /* 아이패드 후보 계산 */
+  function ipadCandidates(sig) {
+    // 측정이 느리게 나오거나(저전력·인앱 브라우저) 안전영역이 0이어도 아무 기종도 빼지 않아요.
+    const sameSize = IPADS.filter((d) => d.w === sig.w && d.h === sig.h && (d.dpr || 2) === sig.dpr);
+    let main = sameSize.filter((d) => iosOk(d, sig.ios));
+    if (!main.length) main = sameSize;
+    if (sig.p3 !== null) {
+      const g = main.filter((d) => d.p3 === undefined || !!d.p3 === sig.p3);
+      if (g.length) main = g;
+    }
+    if (sig.hz >= 90) {
+      const pro = main.filter((d) => d.hz >= 120);
+      if (pro.length) main = pro;
+    }
+    // 같은 이름(검색어)은 한 번만
+    const seen = new Set();
+    main = main.filter((d) => (seen.has(d.kw) ? false : seen.add(d.kw)));
+    return { main: main.map((d) => ({ kw: d.kw, label: d.label })), zoom: [] };
+  }
+
+  function renderCandidates(list, zoomList, headText) {
+    const box = $('candBox');
+    const wrap = $('candList');
+    const zwrap = $('candZoom');
+    wrap.innerHTML = '';
+    zwrap.innerHTML = '';
+    if (!list.length) { box.style.display = 'none'; return; }
+    box.style.display = 'flex';
+    $('candHead').textContent = headText;
+    list.forEach((c) => wrap.appendChild(makePick(c)));
+    if (zoomList && zoomList.length) {
+      $('candZoomToggle').style.display = 'block';
+      zoomList.forEach((c) => zwrap.appendChild(makePick(c)));
+    } else {
+      $('candZoomToggle').style.display = 'none';
+      zwrap.style.display = 'none';
+    }
+    markActive(state.picked);
+  }
+
+  function makePick(c) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pick-btn cand-pick';
+    b.dataset.kw = c.kw;
+    b.textContent = c.label;
+    b.addEventListener('click', () => applyChoice(c.kw));
+    return b;
+  }
+
+  function markActive(kw) {
+    document.querySelectorAll('.pick-btn').forEach((b) => {
+      b.classList.toggle('active', !!kw && b.dataset.kw === kw);
+    });
+  }
+
+  function hideAllPickers() {
+    ['iphonePicks', 'ipadPicks'].forEach((id) => $(id).classList.remove('show'));
+    ['iphoneSelectWrap', 'ipadSelectWrap', 'tabSelectWrap'].forEach((id) => $(id).classList.remove('show'));
+    $('appleGuide').style.display = 'none';
+    $('galaxyGuide').style.display = 'none';
+    $('candBox').style.display = 'none';
+    ['iphoneSelect', 'ipadSelect', 'tabSelect'].forEach((id) => { $(id).value = ''; });
+  }
+
+  function setHero(badgeClass, badgeText, titleText, subText) {
+    $('statusBadge').className = badgeClass;
+    $('statusBadge').textContent = badgeText;
+    $('modelTitle').textContent = titleText;
+    $('modelSub').textContent = subText;
+  }
+
+  function applyChoice(kw) {
+    if (!kw) return;
+    state.picked = kw;
+    $('kwInput').value = kw;
+    updateStoreTarget(kw);
+    markActive(kw);
+    ['iphoneSelect', 'ipadSelect', 'tabSelect'].forEach((id) => {
+      const sel = $(id);
+      if (!sel) return;
+      const has = Array.from(sel.options).some((o) => o.value === kw);
+      sel.value = has ? kw : '';
+    });
+    const nm = TAB_NAMES[kw] ? `${TAB_NAMES[kw]} (${kw.toUpperCase()})` : kw;
+    setHero('badge', '기종 선택 완료', nm,
+      '선택하신 기종으로 아래 버튼이 준비됐어요. 맞는지 한 번 더 확인하시려면 설정에서 모델명을 봐 주세요.');
+    debugRender();
+  }
+
+  /* 애플 기기: 후보 계산 후 화면 갱신 (120Hz 측정 끝나면 한 번 더) */
+  function renderApple() {
+    if (!applePlan) return;
+    const sig = applePlan.sig;
+    const isPad = applePlan.isPad;
+    const res = isPad ? ipadCandidates(sig) : iphoneCandidates(sig);
+    info.candidates = res.main.map((c) => c.kw);
+    info.zoomCandidates = res.zoom.map((c) => c.kw);
+    const name = isPad ? '아이패드' : '아이폰';
+    const nameT = isPad ? '아이패드는' : '아이폰은';
+    if (res.main.length) {
+      const head = res.main.length === 1
+        ? `화면으로 추정한 기종이에요. 맞으면 눌러 주세요.`
+        : `화면으로 추정한 후보 ${res.main.length}개예요. 내 기종을 눌러 주세요.`;
+      renderCandidates(res.main, res.zoom, head);
+      // 후보가 있으면 빠른 선택 줄은 숨기고, 전체 목록은 아래에 그대로 둬요
+      $(isPad ? 'ipadPicks' : 'iphonePicks').classList.remove('show');
+      if (!state.picked) {
+        const sub = res.main.length === 1
+          ? `${nameT} 웹에서 정확한 기종을 알려주지 않아서 화면 크기로 추정했어요. 아래 후보가 맞는지 확인하고 눌러 주세요.`
+          : `${nameT} 웹에서 정확한 기종을 알려주지 않아요. 화면 크기로 후보를 ${res.main.length}개까지 좁혔어요. 아래에서 내 기종을 골라 주세요.`;
+        setHero('badge warn', `${name} 접속 확인`, isPad ? 'iPad' : 'iPhone', sub);
+      }
+    } else {
+      $('candBox').style.display = 'none';
+      $(isPad ? 'ipadPicks' : 'iphonePicks').classList.add('show');
+      if (!state.picked) {
+        setHero('badge warn', `${name} 접속 확인`, isPad ? 'iPad' : 'iPhone',
+          `${nameT} 보안 정책상 세부 기종이 자동으로 표시되지 않아요. 아래에서 기종을 선택하거나 직접 입력해 주세요.`);
+      }
+    }
+    $(isPad ? 'ipadSelectLabel' : 'iphoneSelectLabel').textContent = res.main.length
+      ? `후보에 없으면 전체 ${name} 기종에서 고르기`
+      : (isPad ? '전체 아이패드 기종 선택' : '전체 아이폰 기종 선택 (아이폰4 ~ 최신)');
+    debugRender();
+  }
+
   async function detect() {
     const ua = navigator.userAgent || '';
-    let chModel = '';
-
-    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    const uad = navigator.userAgentData || null;
+    let hints = {};
+    if (uad && uad.getHighEntropyValues) {
       try {
-        const hints = await navigator.userAgentData.getHighEntropyValues(['model']);
-        chModel = hints.model || '';
-      } catch (e) {}
+        hints = await uad.getHighEntropyValues(['model', 'platformVersion', 'formFactors', 'architecture']);
+      } catch (e) { hints = { error: String(e) }; }
     }
-
+    const chModel = (hints && hints.model) || '';
     const uaModel = parseModelFromUa(ua);
     const detectedModel = chModel || uaModel;
+    const touch = navigator.maxTouchPoints || 0;
+    const sp = screenPortrait();
+    const dpr = Math.round((window.devicePixelRatio || 1) * 100) / 100;
 
-    const badge = document.getElementById('statusBadge');
-    const title = document.getElementById('modelTitle');
-    const sub = document.getElementById('modelSub');
-    const kwInput = document.getElementById('kwInput');
-    const iphonePicks = document.getElementById('iphonePicks');
-    const iphoneSelectWrap = document.getElementById('iphoneSelectWrap');
-    const iphoneSelect = document.getElementById('iphoneSelect');
-    const ipadPicks = document.getElementById('ipadPicks');
-    const ipadSelectWrap = document.getElementById('ipadSelectWrap');
-    const ipadSelect = document.getElementById('ipadSelect');
-    const appleGuide = document.getElementById('appleGuide');
-    const isIphone = /iPhone/i.test(ua);
-    const isIpad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    const isIphone = /iPhone|iPod/i.test(ua);
+    const isIpad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && touch > 1 && !uad);
+    const uaPlatform = uad ? (uad.platform || '') : '';
+    const isAndroid = /Android/i.test(ua) || uaPlatform === 'Android';
+    // PC 버전 사이트로 열린 안드로이드 태블릿: 터치 + 리눅스/맥 PC 모양 주소창 정보 + 크롬 계열
+    const looksDesktopUa = /X11|Linux x86_64|Macintosh|Windows NT/i.test(ua) && !/Android|iPhone|iPad/i.test(ua);
+    const desktopAndroidTab = !isIphone && !isIpad && touch > 0 && looksDesktopUa &&
+      (uaPlatform === 'Android' || /SamsungBrowser/i.test(ua) || (/Linux/i.test(ua) && !/CrOS/i.test(ua)));
 
-    if (isIphone) {
-      ipadPicks.classList.remove('show');
-      ipadSelectWrap.classList.remove('show');
-      if (appleGuide) appleGuide.style.display = 'block';
-      badge.className = 'badge warn';
-      badge.textContent = '아이폰 접속 확인';
-      title.textContent = 'iPhone';
-      sub.textContent = '아이폰은 보안 정책상 세부 기종이 자동으로 표시되지 않아요. 아래에서 기종을 선택하거나 직접 입력해 주세요.';
-      iphonePicks.classList.add('show');
-      iphoneSelectWrap.classList.add('show');
-      kwInput.value = '아이폰16';
-      iphoneSelect.value = '아이폰16';
-      updateStoreTarget('아이폰16');
-      document.querySelectorAll('.pick-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.kw === '아이폰16');
-      });
-    } else if (isIpad) {
-      iphonePicks.classList.remove('show');
-      iphoneSelectWrap.classList.remove('show');
-      if (appleGuide) appleGuide.style.display = 'block';
-      badge.className = 'badge warn';
-      badge.textContent = '아이패드 접속 확인';
-      title.textContent = 'iPad';
-      sub.textContent = '아이패드는 보안 정책상 세부 기종이 자동으로 표시되지 않아요. 아래에서 기종을 선택하거나 직접 입력해 주세요.';
-      ipadPicks.classList.add('show');
-      ipadSelectWrap.classList.add('show');
-      kwInput.value = '아이패드 에어';
-      ipadSelect.value = '아이패드 에어 11';
-      updateStoreTarget('아이패드 에어');
-      document.querySelectorAll('.pick-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.kw === '아이패드 에어');
+    Object.assign(info, {
+      userAgent: ua,
+      uaData: uad ? { platform: uad.platform, mobile: uad.mobile, brands: (uad.brands || []).map((b) => b.brand + ' ' + b.version).join(', ') } : '없음',
+      highEntropy: hints,
+      screen: `${screen.width} x ${screen.height}`,
+      screenPortrait: `${sp.w} x ${sp.h}`,
+      viewport: `${window.innerWidth} x ${window.innerHeight}`,
+      devicePixelRatio: window.devicePixelRatio,
+      maxTouchPoints: touch,
+      iosVersion: parseIosVersion(ua) || '-',
+      colorGamutP3: window.matchMedia ? matchMedia('(color-gamut: p3)').matches : '-',
+      safeArea: measureSafeArea(),
+      hardwareConcurrency: navigator.hardwareConcurrency || '-',
+      standalone: !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)),
+      detectedModel: detectedModel || '-',
+      classified: ''
+    });
+
+    hideAllPickers();
+    state = { kind: '', picked: '' };
+    applePlan = null;
+    $('kwInput').value = '';
+    updateStoreTarget('');
+
+    if (isIphone || isIpad) {
+      const isPad = !isIphone;
+      state.kind = isPad ? 'ipad' : 'iphone';
+      info.classified = isPad ? (/Macintosh/i.test(ua) ? 'iPad (PC 버전 사이트 모드)' : 'iPad') : 'iPhone';
+      $('appleGuide').style.display = 'block';
+      $(isPad ? 'ipadSelectWrap' : 'iphoneSelectWrap').classList.add('show');
+      applePlan = {
+        isPad,
+        sig: {
+          w: sp.w, h: sp.h, dpr: Math.round(window.devicePixelRatio || 1),
+          ios: parseIosVersion(ua),
+          p3: window.matchMedia ? matchMedia('(color-gamut: p3)').matches : null,
+          hz: 0
+        }
+      };
+      renderApple();
+      measureHz().then((hz) => {
+        info.refreshRateHz = hz;
+        if (applePlan) { applePlan.sig.hz = hz; renderApple(); }
       });
     } else if (detectedModel) {
-      iphonePicks.classList.remove('show');
-      iphoneSelectWrap.classList.remove('show');
-      ipadPicks.classList.remove('show');
-      ipadSelectWrap.classList.remove('show');
-      if (appleGuide) appleGuide.style.display = 'none';
+      state.kind = 'android';
+      info.classified = 'Android (모델 확인됨)';
       const shortKw = extractShortKeyword(detectedModel);
-      badge.className = 'badge';
-      badge.textContent = '내 기기 확인 완료';
-      title.textContent = detectedModel;
-      sub.textContent = `핵심 모델 코드 '${shortKw}'를 찾았어요. 아래 버튼을 누르면 바로 주문 가능한 상품이 열립니다.`;
-      kwInput.value = shortKw;
+      state.picked = shortKw;
+      const nm = TAB_NAMES[shortKw] ? ` (${TAB_NAMES[shortKw]})` : '';
+      setHero('badge', '내 기기 확인 완료', detectedModel + nm,
+        `핵심 모델 코드 '${shortKw}'를 찾았어요. 아래 버튼을 누르면 바로 주문 가능한 상품이 열립니다.`);
+      $('kwInput').value = shortKw;
       updateStoreTarget(shortKw);
+    } else if (desktopAndroidTab || (isAndroid && sp.w >= 600)) {
+      state.kind = 'tablet';
+      info.classified = desktopAndroidTab ? '안드로이드 태블릿 추정 (PC 버전 사이트 모드)' : '안드로이드 태블릿 (모델 없음)';
+      setHero('badge warn', '태블릿 접속 확인', 'Galaxy Tab',
+        '태블릿이 PC 버전 사이트로 열려서 모델 번호가 오지 않았어요. 아래 목록에서 고르시거나, 설정에서 모델 번호(SM-X…)를 확인해 입력해 주세요.');
+      $('tabSelectWrap').classList.add('show');
+      $('galaxyGuide').style.display = 'block';
+      $('galaxyTabTip').style.display = 'block';
+    } else if (isAndroid) {
+      state.kind = 'android-nomodel';
+      info.classified = 'Android (모델 없음)';
+      setHero('badge warn', '직접 입력 필요', '모델명 자동 확인 불가',
+        '이 브라우저는 모델 번호를 알려주지 않아요. 설정에서 모델 번호(SM-…)를 확인해 아래에 입력해 주세요.');
+      $('galaxyGuide').style.display = 'block';
+      $('galaxyTabTip').style.display = 'none';
     } else {
-      iphonePicks.classList.remove('show');
-      iphoneSelectWrap.classList.remove('show');
-      ipadPicks.classList.remove('show');
-      ipadSelectWrap.classList.remove('show');
-      if (appleGuide) appleGuide.style.display = 'none';
-      badge.className = 'badge warn';
-      badge.textContent = '직접 입력 필요';
-      title.textContent = '모델명 자동 확인 불가';
-      sub.textContent = '기기 보안 설정으로 모델명이 보이지 않아요. 아래 입력창에 기종(예: s24, g900, 아이폰15)을 직접 적어 주세요.';
-      kwInput.value = '';
-      updateStoreTarget('');
+      state.kind = 'other';
+      info.classified = touch > 0 ? '터치 PC 또는 알 수 없는 기기' : 'PC';
+      setHero('badge warn', '직접 입력 필요', '모델명 자동 확인 불가',
+        '기기 보안 설정으로 모델명이 보이지 않아요. 아래 입력창에 기종(예: s24, x940, 아이폰15)을 직접 적어 주세요.');
     }
+    debugRender();
   }
 
-  function applyIphoneChoice(kw) {
-    document.getElementById('kwInput').value = kw;
-    updateStoreTarget(kw);
-    document.querySelectorAll('.pick-btn').forEach((b) => {
-      b.classList.toggle('active', b.dataset.kw === kw);
-    });
-    const sel = document.getElementById('iphoneSelect');
-    if (sel) sel.value = kw;
-    const ipadSel = document.getElementById('ipadSelect');
-    if (ipadSel) ipadSel.value = kw;
+  /* ---------- 디버그 보기 ---------- */
+  let debugOn = /[?&]debug=1\b/.test(location.search) || /debug=1/.test(location.hash);
+  function debugRender() {
+    if (!debugOn) return;
+    const card = $('debugCard');
+    card.style.display = 'flex';
+    const out = Object.assign({ picked: state.picked || '-', time: new Date().toISOString() }, info);
+    $('debugOut').textContent = JSON.stringify(out, null, 2);
   }
-
-  document.querySelectorAll('.pick-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyIphoneChoice(btn.dataset.kw || '');
+  (function setupDebugTap() {
+    let n = 0, last = 0;
+    $('footerMark').addEventListener('click', () => {
+      const now = Date.now();
+      n = now - last < 700 ? n + 1 : 1;
+      last = now;
+      if (n >= 5) { debugOn = true; n = 0; debugRender(); $('debugCard').scrollIntoView({ behavior: 'smooth' }); }
     });
+  })();
+  $('debugCopy').addEventListener('click', async () => {
+    const txt = $('debugOut').textContent;
+    try { await navigator.clipboard.writeText(txt); $('debugCopy').textContent = '복사됐어요'; }
+    catch (e) {
+      const r = document.createRange(); r.selectNodeContents($('debugOut'));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      $('debugCopy').textContent = '선택됐어요. 길게 눌러 복사해 주세요';
+    }
+    setTimeout(() => { $('debugCopy').textContent = '값 복사하기'; }, 2500);
   });
 
-  document.getElementById('iphoneSelect').addEventListener('change', (e) => {
-    const kw = e.target.value;
-    if (kw) applyIphoneChoice(kw);
+  /* ---------- 이벤트 ---------- */
+  document.querySelectorAll('#iphonePicks .pick-btn, #ipadPicks .pick-btn').forEach((btn) => {
+    btn.addEventListener('click', () => applyChoice(btn.dataset.kw || ''));
   });
-
-  document.getElementById('ipadSelect').addEventListener('change', (e) => {
-    const kw = e.target.value;
-    if (kw) applyIphoneChoice(kw);
+  ['iphoneSelect', 'ipadSelect', 'tabSelect'].forEach((id) => {
+    $(id).addEventListener('change', (e) => { if (e.target.value) applyChoice(e.target.value); });
   });
-
-  document.getElementById('kwInput').addEventListener('input', (e) => {
+  $('candZoomToggle').addEventListener('click', () => {
+    const z = $('candZoom');
+    const open = z.style.display !== 'flex';
+    z.style.display = open ? 'flex' : 'none';
+    $('candZoomToggle').textContent = open ? '확대 모드 후보 접기' : '화면 확대 모드를 쓰고 있다면 (후보 더 보기)';
+  });
+  $('kwInput').addEventListener('input', (e) => {
     const val = e.target.value.trim();
-    updateStoreTarget(e.target.value);
-    document.querySelectorAll('.pick-btn').forEach((b) => {
-      b.classList.toggle('active', b.dataset.kw === val);
+    state.picked = val;
+    updateStoreTarget(val);
+    markActive(val);
+  });
+  ['storeLink', 'coupangLink'].forEach((id) => {
+    $(id).addEventListener('click', (e) => {
+      if ($(id).classList.contains('is-off')) {
+        e.preventDefault();
+        $('pickHint').classList.remove('nudge'); void $('pickHint').offsetWidth; $('pickHint').classList.add('nudge');
+      }
     });
   });
-
-  document.getElementById('refreshBtn').addEventListener('click', detect);
+  $('refreshBtn').addEventListener('click', detect);
 
   detect();
 </script>
