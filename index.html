@@ -714,6 +714,32 @@
   }
   const XIAOMI_KO_SET = new Set(XIAOMI.names.map((n) => xiaomiKo(n.en)));
 
+  /* ---------- 갤럭시 (핵심 모델 번호 → 모델명) ----------
+     휴대폰: KHwang9883/MobileModels samsung_global_en.md (2019년 이후 해외·국내 모델),
+     태블릿: 위 TAB_NAMES + 태블릿 모델 번호 목록, 2026-12-18 기준. */
+  const GALAXY_RAW = 'g970:S10e;g973:S10;g975:S10+;g977:S10 5G;g770:S10 Lite;g980:S20;g981:S20;g985:S20+;g986:S20+;g988:S20 Ultra;g780:S20 FE;g781:S20 FE;g991:S21;g996:S21+;g998:S21 Ultra;g990:S21 FE;s901:S22;s906:S22+;s908:S22 Ultra;s911:S23;s916:S23+;s918:S23 Ultra;s711:S23 FE;s921:S24;s926:S24+;s928:S24 Ultra;s721:S24 FE;s931:S25;s936:S25+;s938:S25 Ultra;s937:S25 Edge;s731:S25 FE;s942:S26;s947:S26+;s948:S26 Ultra;s741:S26 FE;n960:Note9;n970:Note10;n971:Note10;n975:Note10+;n976:Note10+;n980:Note20;n981:Note20;n985:Note20 Ultra;n986:Note20 Ultra;f900:Fold;f907:Fold;f916:Z Fold2;f926:Z Fold3;f936:Z Fold4;f946:Z Fold5;f956:Z Fold6;f958:Z Fold Special Edition;f966:Z Fold7;f968:Z TriFold;f971:Z Fold8;f976:Z Fold8 Ultra;f700:Z Flip;f707:Z Flip 5G;f711:Z Flip3;f721:Z Flip4;f731:Z Flip5;f741:Z Flip6;f766:Z Flip7;f761:Z Flip7 FE;f776:Z Flip8;a015:A01;s111:A01;a013:A01 Core;a022:A02;a025:A02s;s124:A02s;a035:A03;a032:A03 Core;a037:A03s;s134:A03s;a045:A04;a042:A04e;a047:A04s;a055:A05;a057:A05s;a065:A06;a066:A06 5G;a075:A07;a076:A07 5G;a077:A07s;a085:A08;a105:A10;a102:A10e;s102:A10e;a107:A10s;a115:A11;s115:A11;a125:A12;s127:A12;a127:A12 Nacho;a135:A13;a137:A13;a136:A13 5G;s136:A13 5G;a145:A14;a146:A14 5G;s146:A14 5G;a155:A15;a156:A15 5G;s156:A15 5G;a165:A16;a166:A16 5G;s166:A16 5G;a175:A17;a176:A17 5G;s176:A17 5G;a185:A18;a260:A2 Core;a205:A20;s205:A20;a202:A20e;a207:A20s;a215:A21;s215:A21;a217:A21s;a225:A22;a226:A22s 5G;a235:A23 / A23 5G;a236:A23 5G;a233:A23 5G;a245:A24;a256:A25 5G;s256:A25 5G;a253:A25 5G;a266:A26 5G;s266:A26 5G;a276:A27 5G;s276:A27 5G;a305:A30 / A40s;a307:A30s;a315:A31;a325:A32;a326:A32 5G;s326:A32 5G;a336:A33 5G;a346:A34 5G;a356:A35 5G;s356:A35 5G;a366:A36 5G;s366:A36 5G;a376:A37 5G;s376:A37 5G;a405:A40;a415:A41;a426:A42 5G;s426:A42 5G;a505:A50;s506:A50;a507:A50s;a515:A51;s515:A51;a516:A51 5G;a525:A52;a526:A52 5G;a528:A52s 5G;a536:A53 5G;s536:A53 5G;a546:A54 5G;s546:A54 5G;a556:A55 5G;a566:A56 5G;a576:A57 5G;a606:A60;a705:A70;a707:A70s;a715:A71;a716:A71 5G;a725:A72;a736:A73 5G;a805:A80;a908:A90 5G;a826:Quantum2;m013:M01 Core / M01s;m022:M02;m025:M02s;m045:M04;m055:M05;m066:M06 5G;m075:M07;m085:M08;m105:M10;m107:M10s;m115:M11;m127:M12;m135:M13;m136:M13 5G;m145:M14;m146:M14 5G;m156:M15 5G;m166:M16 5G;m176:M17 5G;m076:M17e 5G;m205:M20;m215:M21;m225:M22;m236:M23 5G;m305:M30;m307:M30s;m315:M31;m317:M31s;m325:M32;m326:M32 5G;m336:M33 5G;m346:M34 5G;m356:M35 5G;m366:M36 5G;m405:M40;m426:M42 5G;m476:M47 5G;m515:M51;m536:M53 5G;m546:M54 5G;m556:M55 5G;m558:M55s 5G;c556:C55 5G;m566:M56 5G;m625:M62;e025:F02s;e045:F04;e055:F05;e066:F06 5G;e075:F07;e085:F08;f127:F12;e135:F13;e145:F14;e146:F14 5G;e156:F15 5G;e166:F16 5G;e176:F17 5G / F70 5G;e225:F22;e236:F23 5G;e346:F34 5G;e366:F36 5G;f415:F41;e426:F42 5G;e526:F52 5G;e546:F54 5G;e556:F55 5G;e566:F56 5G;e625:F62;e076:F70e 5G;e476:F70 Pro 5G;t730:갤럭시탭 S7 FE;t733:갤럭시탭 S7 FE;t735:갤럭시탭 S7 FE;t736:갤럭시탭 S7 FE;t737:갤럭시탭 S7 FE;t738:갤럭시탭 S7 FE;t970:갤럭시탭 S7+;t975:갤럭시탭 S7+;t976:갤럭시탭 S7+;t978:갤럭시탭 S7+;t870:갤럭시탭 S7;t875:갤럭시탭 S7;t878:갤럭시탭 S7;p620:갤럭시탭 S6 라이트 (2024);p625:갤럭시탭 S6 라이트 (2024);p613:갤럭시탭 S6 라이트 (2022);p619:갤럭시탭 S6 라이트 (2022);p610:갤럭시탭 S6 라이트;p615:갤럭시탭 S6 라이트;p617:갤럭시탭 S6 라이트;t860:갤럭시탭 S6;t865:갤럭시탭 S6;t867:갤럭시탭 S6;t720:갤럭시탭 S5e;t725:갤럭시탭 S5e;t727:갤럭시탭 S5e;t830:갤럭시탭 S4;t835:갤럭시탭 S4;t837:갤럭시탭 S4;x230:갤럭시탭 A11+;x236:갤럭시탭 A11+;x238:갤럭시탭 A11+;x130:갤럭시탭 A11;x133:갤럭시탭 A11;x135:갤럭시탭 A11;x210:갤럭시탭 A9+;x216:갤럭시탭 A9+;x218:갤럭시탭 A9+;x110:갤럭시탭 A9;x115:갤럭시탭 A9;x117:갤럭시탭 A9;t503:갤럭시탭 A7 10.4 (2022);t509:갤럭시탭 A7 10.4 (2022);x200:갤럭시탭 A8;x205:갤럭시탭 A8;x207:갤럭시탭 A8;t220:갤럭시탭 A7 라이트;t225:갤럭시탭 A7 라이트;t227:갤럭시탭 A7 라이트;t500:갤럭시탭 A7 10.4;t505:갤럭시탭 A7 10.4;t507:갤럭시탭 A7 10.4;t307:갤럭시탭 A 8.4 (2020);t290:갤럭시탭 A 8.0 (2019);t295:갤럭시탭 A 8.0 (2019);t297:갤럭시탭 A 8.0 (2019);p200:갤럭시탭 A 8.0 S펜 (2019);p205:갤럭시탭 A 8.0 S펜 (2019);t510:갤럭시탭 A 10.1 (2019);t515:갤럭시탭 A 10.1 (2019);t517:갤럭시탭 A 10.1 (2019);t387:갤럭시탭 A 8.0 (2018);t590:갤럭시탭 A 10.5 (2018);t595:갤럭시탭 A 10.5 (2018);t597:갤럭시탭 A 10.5 (2018);x350:갤럭시탭 액티브5 프로;x356:갤럭시탭 액티브5 프로;x358:갤럭시탭 액티브5 프로;x300:갤럭시탭 액티브5;x306:갤럭시탭 액티브5;x308:갤럭시탭 액티브5;t636:갤럭시탭 액티브4 프로;t638:갤럭시탭 액티브4 프로;t575:갤럭시탭 액티브3;t577:갤럭시탭 액티브3;t540:갤럭시탭 액티브 프로;t545:갤럭시탭 액티브 프로;t547:갤럭시탭 액티브 프로';
+  const GALAXY = {};
+  GALAXY_RAW.split(';').forEach((ent) => { const i = ent.indexOf(':'); GALAXY[ent.slice(0, i)] = ent.slice(i + 1); });
+  function galaxyName(key) {
+    const k = (key || '').toLowerCase();
+    return TAB_NAMES[k] || GALAXY[k] || '';
+  }
+  /* 화면에 보일 이름: '모델 번호 (모델명)' 모양. 이름을 모르면 번호만 */
+  function labelFor(raw) {
+    const clean = (raw || '').trim();
+    if (!clean) return '';
+    if (/^(?:SM|LM|LGM|LG)-?[A-Z]\d{3}/i.test(clean) || /^[A-Z]\d{3}$/i.test(clean)) {
+      const key = extractShortKeyword(clean);
+      const nm = galaxyName(key);
+      return nm ? `${key.toUpperCase()} (${nm})` : '';
+    }
+    if (looksXiaomiCode(clean)) {
+      const xm = xiaomiLookup(clean);
+      return xm ? `${clean.toUpperCase()} (${xm.ko})` : '';
+    }
+    return '';
+  }
+
   const $ = (id) => document.getElementById(id);
   const info = {};          // 디버그 보기에 보여줄 값
   let state = { kind: '', picked: '' };
@@ -743,9 +769,10 @@
     const coupang = $('coupangLink');
     if (clean) {
       link.href = `https://smartstore.naver.com/scover/search?q=${encodeURIComponent(clean)}`;
-      link.textContent = `네이버 스마트스토어에서 ${clean} 상품 보기`;
+      const nmLabel = galaxyName(clean) ? `${clean} (${galaxyName(clean)})` : clean;
+      link.textContent = `네이버 스마트스토어에서 ${nmLabel} 상품 보기`;
       coupang.href = `https://shop.coupang.com/scover7777/search?search=${encodeURIComponent(clean)}`;
-      coupang.textContent = `쿠팡 에스커버에서 ${clean} 상품 보기`;
+      coupang.textContent = `쿠팡 에스커버에서 ${nmLabel} 상품 보기`;
       [link, coupang].forEach((a) => { a.classList.remove('is-off'); a.removeAttribute('aria-disabled'); a.removeAttribute('tabindex'); });
       $('pickHint').style.display = 'none';
     } else {
@@ -947,9 +974,9 @@
       const has = Array.from(sel.options).some((o) => o.value === kw);
       sel.value = has ? kw : '';
     });
-    const nm = TAB_NAMES[kw] ? `${TAB_NAMES[kw]} (${kw.toUpperCase()})` : kw;
+    const nm = galaxyName(kw) ? `${kw.toUpperCase()} (${galaxyName(kw)})` : kw;
     if (XIAOMI_KO_SET.has(kw) && info.detectedModel && info.detectedModel !== '-') {
-      setHero('badge', '기종 선택 완료', kw,
+      setHero('badge', '기종 선택 완료', `${info.detectedModel.toUpperCase()} (${kw})`,
         `모델 코드 ${info.detectedModel} 기기로 ${kw}를 고르셨어요. 아래 버튼이 준비됐어요.`);
       debugRender();
       return;
@@ -1072,8 +1099,8 @@
       if (xm) {
         info.xiaomiMatch = `${xm.en} (${xm.exact ? '코드 일치' : '같은 계열 코드로 추정'})`;
         state.picked = xm.ko;
-        setHero('badge', '내 기기 확인 완료', xm.ko,
-          `${xm.en} · 모델 코드 ${detectedModel}` + (xm.exact ? '' : ' (같은 계열 코드로 추정)') +
+        setHero('badge', '내 기기 확인 완료', `${detectedModel.toUpperCase()} (${xm.ko})`,
+          `${xm.en}` + (xm.exact ? '' : ' (같은 계열 코드로 추정)') +
           '. 아래 버튼을 누르면 이 기종 상품이 열립니다.');
         $('kwInput').value = xm.ko;
         updateStoreTarget(xm.ko);
@@ -1089,8 +1116,12 @@
       } else {
         const shortKw = extractShortKeyword(detectedModel);
         state.picked = shortKw;
-        const nm = TAB_NAMES[shortKw] ? ` (${TAB_NAMES[shortKw]})` : '';
-        setHero('badge', '내 기기 확인 완료', detectedModel + nm,
+        const gnm = galaxyName(shortKw);
+        const isSamsungCode = /^(?:SM|LM|LGM|LG)-?[A-Z]\d{3}/i.test(detectedModel);
+        info.galaxyName = gnm || '목록에 없음';
+        setHero('badge', '내 기기 확인 완료',
+          gnm && isSamsungCode ? `${shortKw.toUpperCase()} (${gnm})` : detectedModel,
+          (isSamsungCode ? `모델 번호 ${detectedModel}. ` : '') +
           `핵심 모델 코드 '${shortKw}'를 찾았어요. 아래 버튼을 누르면 바로 주문 가능한 상품이 열립니다.`);
         $('kwInput').value = shortKw;
         updateStoreTarget(shortKw);
@@ -1197,6 +1228,8 @@
     state.picked = val;
     updateStoreTarget(val);
     markActive(val);
+    const lb = labelFor(val);
+    if (lb) setHero('badge', '모델 번호 확인', lb, '입력하신 모델 번호로 찾았어요. 아래 버튼을 누르면 이 기종 상품이 열립니다.');
   });
   ['storeLink', 'coupangLink'].forEach((id) => {
     $(id).addEventListener('click', (e) => {
