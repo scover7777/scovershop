@@ -722,20 +722,25 @@
   GALAXY_RAW.split(';').forEach((ent) => { const i = ent.indexOf(':'); GALAXY[ent.slice(0, i)] = ent.slice(i + 1); });
   function galaxyName(key) {
     const k = (key || '').toLowerCase();
-    return TAB_NAMES[k] || GALAXY[k] || '';
+    const nm = TAB_NAMES[k] || GALAXY[k] || '';
+    return !nm || /^갤럭시/.test(nm) ? nm : '갤럭시 ' + nm;
   }
-  /* 화면에 보일 이름: '모델 번호 (모델명)' 모양. 이름을 모르면 번호만 */
+  /* 보이는 모양: '모델명 (SM-번호)' 예) 갤럭시 S26+ (SM-S947). 이름을 모르면 '' */
+  function galaxyLabel(key) {
+    const nm = galaxyName(key);
+    return nm ? `${nm} (SM-${(key || '').toUpperCase()})` : '';
+  }
+  /* 화면에 보일 이름: '모델명 (모델 번호)' 모양. 이름을 모르면 '' */
   function labelFor(raw) {
     const clean = (raw || '').trim();
     if (!clean) return '';
     if (/^(?:SM|LM|LGM|LG)-?[A-Z]\d{3}/i.test(clean) || /^[A-Z]\d{3}$/i.test(clean)) {
       const key = extractShortKeyword(clean);
-      const nm = galaxyName(key);
-      return nm ? `${key.toUpperCase()} (${nm})` : '';
+      return galaxyLabel(key);
     }
     if (looksXiaomiCode(clean)) {
       const xm = xiaomiLookup(clean);
-      return xm ? `${clean.toUpperCase()} (${xm.ko})` : '';
+      return xm ? `${xm.ko} (${clean.toUpperCase()})` : '';
     }
     return '';
   }
@@ -769,7 +774,7 @@
     const coupang = $('coupangLink');
     if (clean) {
       link.href = `https://smartstore.naver.com/scover/search?q=${encodeURIComponent(clean)}`;
-      const nmLabel = galaxyName(clean) ? `${clean} (${galaxyName(clean)})` : clean;
+      const nmLabel = galaxyLabel(clean) || clean;
       link.textContent = `네이버 스마트스토어에서 ${nmLabel} 상품 보기`;
       coupang.href = `https://shop.coupang.com/scover7777/search?search=${encodeURIComponent(clean)}`;
       coupang.textContent = `쿠팡 에스커버에서 ${nmLabel} 상품 보기`;
@@ -974,9 +979,9 @@
       const has = Array.from(sel.options).some((o) => o.value === kw);
       sel.value = has ? kw : '';
     });
-    const nm = galaxyName(kw) ? `${kw.toUpperCase()} (${galaxyName(kw)})` : kw;
+    const nm = galaxyLabel(kw) || kw;
     if (XIAOMI_KO_SET.has(kw) && info.detectedModel && info.detectedModel !== '-') {
-      setHero('badge', '기종 선택 완료', `${info.detectedModel.toUpperCase()} (${kw})`,
+      setHero('badge', '기종 선택 완료', `${kw} (${info.detectedModel.toUpperCase()})`,
         `모델 코드 ${info.detectedModel} 기기로 ${kw}를 고르셨어요. 아래 버튼이 준비됐어요.`);
       debugRender();
       return;
@@ -1099,7 +1104,7 @@
       if (xm) {
         info.xiaomiMatch = `${xm.en} (${xm.exact ? '코드 일치' : '같은 계열 코드로 추정'})`;
         state.picked = xm.ko;
-        setHero('badge', '내 기기 확인 완료', `${detectedModel.toUpperCase()} (${xm.ko})`,
+        setHero('badge', '내 기기 확인 완료', `${xm.ko} (${detectedModel.toUpperCase()})`,
           `${xm.en}` + (xm.exact ? '' : ' (같은 계열 코드로 추정)') +
           '. 아래 버튼을 누르면 이 기종 상품이 열립니다.');
         $('kwInput').value = xm.ko;
@@ -1120,7 +1125,7 @@
         const isSamsungCode = /^(?:SM|LM|LGM|LG)-?[A-Z]\d{3}/i.test(detectedModel);
         info.galaxyName = gnm || '목록에 없음';
         setHero('badge', '내 기기 확인 완료',
-          gnm && isSamsungCode ? `${shortKw.toUpperCase()} (${gnm})` : detectedModel,
+          gnm && isSamsungCode ? galaxyLabel(shortKw) : detectedModel,
           (isSamsungCode ? `모델 번호 ${detectedModel}. ` : '') +
           `핵심 모델 코드 '${shortKw}'를 찾았어요. 아래 버튼을 누르면 바로 주문 가능한 상품이 열립니다.`);
         $('kwInput').value = shortKw;
