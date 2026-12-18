@@ -296,6 +296,8 @@
   .pick-hint.nudge { animation: nudge 0.4s ease; }
   @keyframes nudge { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
   .debug-card { display: none; }
+  .btn-youtube { background: var(--card); color: var(--text); border: 1px solid var(--border); gap: 8px; }
+  .btn-youtube .yt-mark { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 18px; border-radius: 5px; background: #ff0000; color: #fff; font-size: 9px; }
   .debug-out {
     margin: 0; padding: 10px; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--border);
     font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.45; white-space: pre-wrap; word-break: break-all;
@@ -529,6 +531,7 @@
     </div>
 
     <button id="refreshBtn" class="btn btn-ghost" type="button">기기 다시 확인하기</button>
+    <a id="youtubeLink" class="btn btn-youtube" href="https://www.youtube.com/@%EC%97%90%EC%8A%A4%EC%BB%A4%EB%B2%84/search?query=scover7777" target="_blank" rel="noopener noreferrer"><span class="yt-mark" aria-hidden="true">▶</span>유튜브 설명</a>
     <div id="debugCard" class="card debug-card">
       <div class="step-title">기기 판별 값 (점검용)</div>
       <p class="step-desc">이 값은 이 화면에만 보이고 어디로도 전송되지 않아요.</p>
