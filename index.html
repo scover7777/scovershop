@@ -13,18 +13,32 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
   window.scoverTrack = function () {};
   var id = window.SCOVER_GA_ID;
   if (!/^G-[A-Z0-9]{4,}$/.test(id) || id === 'G-XXXXXXXXXX') return;
-  /* 구글 쿠키(_ga로 시작)는 저장하지 않게 막아요. 막지 못하면 통계를 아예 켜지 않아요. */
+  /* 구글 쿠키(_ga로 시작)는 휴대폰에 저장하지 않고, 이 페이지가 열려 있는 동안 메모리에만 둬요.
+     gtag.js는 _ga를 쓰고 다시 읽어 확인하므로, 쓴 값을 그대로 돌려줘야 전송을 해요.
+     페이지를 닫으면 사라지고, 다음 방문은 새 익명 번호로 세요. 막지 못하면 통계를 아예 켜지 않아요. */
+  var cid = Math.floor(Math.random() * 2147483647) + '.' + Math.floor(Date.now() / 1000);
+  var jar = { _ga: 'GA1.1.' + cid };
   var d = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie');
   if (!d || !d.get || !d.set) return;
   try {
     Object.defineProperty(document, 'cookie', {
       configurable: true,
-      get: function () { return d.get.call(document); },
-      set: function (v) { if (/^\s*_ga/.test(String(v))) return; d.set.call(document, v); }
+      get: function () {
+        var real = d.get.call(document) || '';
+        var extra = Object.keys(jar).map(function (k) { return k + '=' + jar[k]; }).join('; ');
+        return real && extra ? real + '; ' + extra : (real || extra);
+      },
+      set: function (v) {
+        v = String(v);
+        var m = /^\s*(_ga[^=;\s]*)\s*=\s*([^;]*)/.exec(v);
+        if (!m) { d.set.call(document, v); return; }
+        var ex = /;\s*expires=([^;]+)/i.exec(v), ma = /;\s*max-age=(-?\d+)/i.exec(v);
+        if ((ma && +ma[1] <= 0) || (ex && Date.parse(ex[1]) <= Date.now()) || m[2] === '') delete jar[m[1]];
+        else jar[m[1]] = m[2];
+      }
     });
   } catch (e) { return; }
-  /* 매번 새로 만드는 익명 번호라 같은 손님을 다시 알아보지 않아요. */
-  var cid = Math.floor(Math.random() * 2147483647) + '.' + Math.floor(Date.now() / 1000);
+  if (!/(^|;\s*)_ga=/.test(document.cookie)) return; /* 덮어쓰기가 안 먹으면 통계를 켜지 않아요 */
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
@@ -1322,7 +1336,7 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
         setHero('badge', '내 기기 확인 완료',
           gnm && isSamsungCode ? galaxyLabel(shortKw) : detectedModel,
           (isSamsungCode ? `모델 번호 ${detectedModel}. ` : '') +
-          `핵심 모델 코드 '${shortKw}'를 찾았어요. 아래 버튼을 누르면 바로 주문 가능한 상품이 열립니다.`);
+          `고객님 모델명 '${shortKw}'를 찾았어요. 아래 버튼을 누르면 바로 주문 가능한 상품이 열립니다.`);
         $('kwInput').value = shortKw;
         updateStoreTarget(shortKw);
       }
