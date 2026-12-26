@@ -351,6 +351,8 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
   .card-sheet-inner img { width: 100%; height: auto; border-radius: 12px; background: #faf8f5; min-height: 120px; -webkit-touch-callout: default; user-select: auto; }
   .card-hint { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0; text-align: center; }
   body.sheet-open { overflow: hidden; }
+  .btn-kakao { background: #fee500; color: #191919; border: 1px solid #f0d800; gap: 8px; }
+  .btn-kakao .kk-mark { width: 20px; height: 18px; color: #191919; }
   .btn-youtube { background: var(--card); color: var(--text); border: 1px solid var(--border); gap: 8px; }
   .btn-youtube .yt-mark { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 18px; border-radius: 5px; background: #ff0000; color: #fff; font-size: 9px; }
   .debug-out {
@@ -400,6 +402,7 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
       <p id="modelSub" class="hero-sub">사용 중인 기기 모델명을 확인하고 있어요.</p>
       <button id="cardBtn" class="btn btn-card" type="button" hidden>내 기종 안전하게 캡처하기</button>
       <p id="cardNote" class="card-note" hidden>개인정보 없이 기종만 담겨요.<br>가족이나 지인에게 보내 케이스를 부탁해 보세요.</p>
+      <a id="kakaoLink" class="btn btn-kakao" href="https://pf.kakao.com/_rBKmj" target="_blank" rel="noopener noreferrer"><svg class="kk-mark" viewBox="0 0 24 22" aria-hidden="true"><path fill="currentColor" d="M12 1C5.9 1 1 4.9 1 9.7c0 3.1 2 5.8 5.1 7.3l-1.1 4 4.6-3c.8.1 1.6.2 2.4.2 6.1 0 11-3.9 11-8.6S18.1 1 12 1z"/></svg>카카오친구 추가</a>
     </div>
 
     <div class="card">
@@ -645,7 +648,7 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
    - 디버그 보기: 주소 끝에 ?debug=1 또는 맨 아래 특허·저작권 줄을 5번 연속 탭 */
 
   /* ---------- 아이폰 기종표 ----------
-     w×h: 세로 화면의 CSS 포인트, dpr: 배율, hz: 120이면 프로모션,
+     w×h: 세로 화면의 CSS 포인트, dpr: 배율, hz: 화면 갱신 속도(참고용, 판별에는 안 씀),
      min/max: 그 기종이 쓸 수 있는 iOS 범위, isl: 다이내믹 아일랜드 */
   const IPHONES = [
     { kw: '아이폰18 프로 맥스', w: 440, h: 956, dpr: 3, hz: 120, min: 27, isl: 1 },
@@ -993,29 +996,6 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
     return r;
   }
 
-  /* 화면 갱신 속도 측정 (약 1초). 120Hz가 나오면 프로모션 기종이 확실해요.
-     60Hz가 나와도 아닌 건 아니에요(사파리 설정·저전력 모드로 60에 묶일 수 있어요). */
-  function measureHz() {
-    return new Promise((resolve) => {
-      if (!window.requestAnimationFrame) return resolve(0);
-      const times = [];
-      let start = 0;
-      function tick(t) {
-        if (!start) start = t;
-        times.push(t);
-        if (t - start < 1000 && times.length < 240) requestAnimationFrame(tick);
-        else {
-          const d = [];
-          for (let i = 1; i < times.length; i++) d.push(times[i] - times[i - 1]);
-          d.sort((a, b) => a - b);
-          const med = d.length ? d[Math.floor(d.length / 2)] : 0;
-          resolve(med ? Math.round(1000 / med) : 0);
-        }
-      }
-      requestAnimationFrame(tick);
-    });
-  }
-
   function screenPortrait() {
     const a = Math.round(screen.width), b = Math.round(screen.height);
     return { w: Math.min(a, b), h: Math.max(a, b) };
@@ -1037,16 +1017,12 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
       const g = main.filter((d) => d.p3 === undefined || !!d.p3 === sig.p3);
       if (g.length) main = g;
     }
-    if (sig.hz >= 90) {
-      const pro = main.filter((d) => d.hz >= 120);
-      if (pro.length) main = pro;
-    }
     let zoom = [];
     IPHONE_ZOOM.forEach((z) => {
       if (z.w === sig.w && z.h === sig.h && z.dpr === sig.dpr) {
         z.kws.forEach((kw) => {
           const d = IPHONES.find((x) => x.kw === kw);
-          if (d && iosOk(d, sig.ios) && !main.includes(d) && !(sig.hz >= 90 && d.hz < 120)) zoom.push(d);
+          if (d && iosOk(d, sig.ios) && !main.includes(d)) zoom.push(d);
         });
       }
     });
@@ -1063,10 +1039,6 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
     if (sig.p3 !== null) {
       const g = main.filter((d) => d.p3 === undefined || !!d.p3 === sig.p3);
       if (g.length) main = g;
-    }
-    if (sig.hz >= 90) {
-      const pro = main.filter((d) => d.hz >= 120);
-      if (pro.length) main = pro;
     }
     // 같은 이름(검색어)은 한 번만
     const seen = new Set();
@@ -1189,7 +1161,7 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
     debugRender();
   }
 
-  /* 애플 기기: 후보 계산 후 화면 갱신 (120Hz 측정 끝나면 한 번 더) */
+  /* 애플 기기: 후보 계산 후 화면 갱신 */
   function renderApple() {
     if (!applePlan) return;
     const sig = applePlan.sig;
@@ -1286,15 +1258,10 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
         sig: {
           w: sp.w, h: sp.h, dpr: Math.round(window.devicePixelRatio || 1),
           ios: parseIosVersion(ua),
-          p3: window.matchMedia ? matchMedia('(color-gamut: p3)').matches : null,
-          hz: 0
+          p3: window.matchMedia ? matchMedia('(color-gamut: p3)').matches : null
         }
       };
       renderApple();
-      measureHz().then((hz) => {
-        info.refreshRateHz = hz;
-        if (applePlan) { applePlan.sig.hz = hz; renderApple(); }
-      });
     } else if (detectedModel) {
       state.kind = 'android';
       info.classified = 'Android (모델 확인됨)';
@@ -1629,6 +1596,7 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
   $('cardBtn').addEventListener('click', openCard);
   $('cardBtn').addEventListener('click', () => track('capture_click'));
   if ($('youtubeLink')) $('youtubeLink').addEventListener('click', () => track('youtube_click'));
+  if ($('kakaoLink')) $('kakaoLink').addEventListener('click', () => track('kakao_click'));
   if ($('storeLink')) $('storeLink').addEventListener('click', () => track('store_click', { store: 'naver' }));
   if ($('coupangLink')) $('coupangLink').addEventListener('click', () => track('store_click', { store: 'coupang' }));
   $('cardClose').addEventListener('click', closeCard);
