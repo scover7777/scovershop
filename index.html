@@ -55,7 +55,7 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
       }
     });
   } catch (e) { return; }
-  if (!/(^|;\s*)_ga=/.test(document.cookie)) return; /* 덮어쓰기가 안 먹으면 통계를 켜지 않아요 */
+  try { if (!/(^|;\s*)_ga=/.test(document.cookie)) return; } catch (e) { return; } /* 덮어쓰기가 안 먹거나 쿠키를 못 쓰는 화면이면 통계를 켜지 않아요 */
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
@@ -368,7 +368,13 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
   .card-sheet-inner img { width: 100%; height: auto; border-radius: 12px; background: #faf8f5; min-height: 120px; -webkit-touch-callout: default; user-select: auto; }
   .card-hint { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0; text-align: center; }
   body.sheet-open { overflow: hidden; }
+  .picks-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: -2px; }
+  .picks-row a { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--gold); background: var(--gold-soft); color: var(--gold-text); font-size: 14px; font-weight: 700; text-decoration: none; }
+  .btn-picks { background: var(--card); color: var(--gold-text); border: 1.5px solid var(--gold); flex-direction: column; gap: 2px; line-height: 1.25; }
+  .btn-picks .pk-main { display: block; }
+  .btn-picks .pk-sub { display: block; font-size: 12.5px; font-weight: 500; opacity: .85; }
   .kakao-reason { margin: 2px 0 -4px; font-size: 13px; line-height: 1.45; color: var(--muted); text-align: center; word-break: keep-all; }
+  .btn-gshop { background: var(--card); color: var(--text); border: 1.5px solid var(--gold); }
   .btn-kakao { background: #fee500; color: #191919; border: 1px solid #f0d800; gap: 8px; }
   .btn-kakao .kk-mark { width: 20px; height: 18px; color: #191919; }
   .btn-youtube { background: var(--card); color: var(--text); border: 1px solid var(--border); gap: 8px; }
@@ -405,6 +411,23 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
   @keyframes hc-shine { 0% { transform: translateX(-100%); } 32%, 100% { transform: translateX(100%); } }
   @media (prefers-reduced-motion: reduce) { .hero.pop *, .hero.is-done::before { animation: none !important; } .hero.pop .hero-check path { stroke-dashoffset: 0; } .hero.is-done::before { display: none; } }
 </style>
+<script>
+/* ===== 에스커버 추천 상품 (모든 손님 공통) =====
+   "모든 폰에 맞는 추천템" 버튼을 누르면 아래 주소가 새 창으로 바로 열려요. 추천템 화면은 스마트스토어에서 고치면 돼요. */
+window.SCOVER_PICKS_URL = 'https://smartstore.naver.com/scover/store-content/detail/10000027292';
+/* 아래는 예전 목록(백업)이에요. 위 주소를 '' 로 비우면 이 목록이 작은 버튼으로 펼쳐지는 방식으로 돌아가요.
+   한 줄에 하나씩 { name: '버튼 글자', url: '스토어 검색 주소나 상품 주소' } */
+window.SCOVER_PICKS = [
+  { name: '홀릭캡', url: 'https://smartstore.naver.com/scover/search?q=%ED%99%80%EB%A6%AD%EC%BA%A1' },
+  { name: '키캡', url: 'https://smartstore.naver.com/scover/search?q=%ED%82%A4%EC%BA%A1' },
+  { name: '로멜다', url: 'https://smartstore.naver.com/scover/search?q=%EB%A1%9C%EB%A9%9C%EB%8B%A4' },
+  { name: '롱체인 스트랩', url: 'https://smartstore.naver.com/scover/products/8604157535' },
+  { name: '숏체인 스트랩', url: 'https://smartstore.naver.com/scover/products/8604156466' },
+  { name: '미니 진주태슬', url: 'https://smartstore.naver.com/scover/products/6074372573' },
+  { name: '루프', url: 'https://smartstore.naver.com/scover/search?q=%EB%A3%A8%ED%94%84' },
+  { name: '맥세이프 충전기', url: 'https://smartstore.naver.com/scover/products/6093727553' }
+];
+</script>
 </head>
 <body>
   <div class="wrap">
@@ -422,6 +445,8 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
       <p id="cardNote" class="card-note" hidden>개인정보 없이 기종만 담겨요.<br>가족이나 지인에게 보내 케이스를 부탁해 보세요.</p>
       <p class="kakao-reason">신기종 케이스·입고 알림 받기</p>
       <a id="kakaoLink" class="btn btn-kakao" href="https://pf.kakao.com/_rBKmj" target="_blank" rel="noopener noreferrer"><svg class="kk-mark" viewBox="0 0 24 22" aria-hidden="true"><path fill="currentColor" d="M12 1C5.9 1 1 4.9 1 9.7c0 3.1 2 5.8 5.1 7.3l-1.1 4 4.6-3c.8.1 1.6.2 2.4.2 6.1 0 11-3.9 11-8.6S18.1 1 12 1z"/></svg>카카오친구 추가</a>
+      <a id="picksBtn" class="btn btn-picks" target="_blank" rel="noopener noreferrer" hidden><span class="pk-main">모든 폰에 맞는 추천템</span><span class="pk-sub">맥세이프 · 키캡 · 스트랩 · 충전기</span></a>
+      <div id="picksRow" class="picks-row" hidden></div>
     </div>
 
     <div class="card">
@@ -626,6 +651,8 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
       <p class="link-note">에스커버 네이버 공식 스토어로 안전하게 연결됩니다.</p>
       <a id="coupangLink" class="btn btn-coupang is-off" aria-disabled="true" tabindex="-1" target="_blank" rel="noopener noreferrer">쿠팡 에스커버 (기종을 먼저 골라 주세요)</a>
       <p class="link-note">에스커버 쿠팡 공식 샵으로 안전하게 연결됩니다.</p>
+      <a id="gshopLink" class="btn btn-gshop" target="_blank" rel="noopener noreferrer" hidden>내 기종 케이스 더 찾아보기</a>
+      <p id="gshopNote" class="link-note" hidden>스토어에 없으면 여러 판매처의 케이스를 한 번에 볼 수 있어요.</p>
     </div>
 
     <div class="card">
@@ -949,6 +976,43 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
     return clean;
   }
 
+  /* 에스커버 스토어에서 안 파는 기종: 갤럭시탭(SM-T·P·X), 외산 브랜드 표(OTHER)·샤오미 계열.
+     클릭 기록(store_has)에만 써요. 버튼은 모든 기종에 스토어 버튼 + 케이스 더 찾아보기. */
+  const TAB_NAME_SET = new Set(Object.values(TAB_NAMES));
+  function notSoldName(keyword, clean, nmLabel) {
+    const raw = (keyword || '').trim();
+    if (!clean) return '';
+    const name = splitTitle(nmLabel || clean)[0] || clean;
+    if (/^[txp]\d{3}$/i.test(clean) || TAB_NAME_SET.has(clean) || /^갤럭시\s?탭/.test(name)) return name;
+    if (OTHER_KO_SET.has(clean) || otherLookup(raw)) return name;
+    if (XIAOMI_KO_SET.has(clean) || (looksXiaomiCode(raw) && xiaomiLookup(raw))) return name;
+    return '';
+  }
+  function googleShopUrl(q) {
+    return `https://www.google.com/search?tbm=shop&hl=ko&gl=kr&q=${encodeURIComponent(q)}`;
+  }
+  /* name: 검색할 기종 이름(없으면 버튼 숨김), notSold: 스토어에서 안 파는 기종 여부(클릭 기록용) */
+  function setStoreMode(name, notSold) {
+    const link = $('storeLink'), coupang = $('coupangLink'), g = $('gshopLink'), gn = $('gshopNote');
+    if (!g) return;
+    const off = false; /* 12-28 사용자: 스토어 버튼은 모든 기종에 그대로 */
+    [link, coupang].forEach((a) => {
+      a.hidden = off;
+      const note = a.nextElementSibling;
+      if (note && note.classList.contains('link-note')) note.hidden = off;
+    });
+    g.hidden = !name; if (gn) gn.hidden = !name;
+    if (name) {
+      g.href = googleShopUrl(`${name} 케이스`);
+      g.dataset.model = name;
+      g.dataset.sold = notSold ? 'no' : 'yes';
+      g.textContent = '내 기종 케이스 더 찾아보기';
+      if (gn) gn.textContent = '스토어에 없으면 여러 판매처의 케이스를 한 번에 볼 수 있어요.';
+    } else {
+      g.removeAttribute('href');
+    }
+  }
+
   function updateStoreTarget(keyword) {
     const clean = toSearchKeyword(keyword);
     const link = $('storeLink');
@@ -961,7 +1025,10 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
       coupang.textContent = `쿠팡 에스커버에서 ${nmLabel} 상품 보기`;
       [link, coupang].forEach((a) => { a.classList.remove('is-off'); a.removeAttribute('aria-disabled'); a.removeAttribute('tabindex'); });
       $('pickHint').style.display = 'none';
+      const nsName = notSoldName(keyword, clean, nmLabel);
+      setStoreMode(nsName || splitTitle(nmLabel || clean)[0] || clean, !!nsName);
     } else {
+      setStoreMode('', false);
       link.removeAttribute('href');
       coupang.removeAttribute('href');
       link.textContent = '네이버 스마트스토어 (기종을 먼저 골라 주세요)';
@@ -1616,6 +1683,44 @@ window.SCOVER_GA_ID = 'G-0KT982KCL1';
   $('cardBtn').addEventListener('click', () => track('capture_click'));
   if ($('youtubeLink')) $('youtubeLink').addEventListener('click', () => track('youtube_click'));
   if ($('kakaoLink')) $('kakaoLink').addEventListener('click', () => track('kakao_click'));
+  /* 추천 상품: index.html 위쪽 window.SCOVER_PICKS_URL(추천템 한 화면 주소)이 있으면 버튼을 누르면 그 화면이 새 창으로 바로 열려요.
+     주소가 비어 있으면 예전처럼 window.SCOVER_PICKS 목록을 작은 버튼으로 펼쳐요. 둘 다 비면 숨김. */
+  (function setupPicks() {
+    const btn = $('picksBtn'), row = $('picksRow');
+    if (!btn) return;
+    const one = String(window.SCOVER_PICKS_URL || '').trim();
+    if (/^https:\/\//i.test(one)) {
+      btn.href = one;
+      btn.hidden = false;
+      btn.addEventListener('click', () => track('picks_click', { item: '추천템 페이지' }));
+      return;
+    }
+    if (!row) return;
+    const list = (Array.isArray(window.SCOVER_PICKS) ? window.SCOVER_PICKS : [])
+      .filter((p) => p && p.name && /^https:\/\//i.test(String(p.url || '').trim()));
+    if (!list.length) return;
+    list.forEach((p) => {
+      const a = document.createElement('a');
+      a.href = String(p.url).trim(); a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = p.name;
+      a.addEventListener('click', () => track('picks_click', { item: String(p.name).slice(0, 80) }));
+      row.appendChild(a);
+    });
+    btn.hidden = false;
+    btn.removeAttribute('target');
+    btn.setAttribute('role', 'button'); btn.setAttribute('aria-expanded', 'false'); btn.href = '#';
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const open = row.hidden;
+      row.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const main = btn.querySelector('.pk-main'), sub = btn.querySelector('.pk-sub');
+      if (main) main.textContent = open ? '추천템 접기' : '모든 폰에 맞는 추천템'; else btn.textContent = open ? '추천템 접기' : '모든 폰에 맞는 추천템';
+      if (sub) sub.hidden = open;
+      if (open) track('picks_open');
+    });
+  })();
+  if ($('gshopLink')) $('gshopLink').addEventListener('click', () => track('google_shop_click', { model: ($('gshopLink').dataset.model || '').slice(0, 80), store_has: $('gshopLink').dataset.sold || '' }));
   if ($('storeLink')) $('storeLink').addEventListener('click', () => track('store_click', { store: 'naver' }));
   if ($('coupangLink')) $('coupangLink').addEventListener('click', () => track('store_click', { store: 'coupang' }));
   $('cardClose').addEventListener('click', closeCard);
