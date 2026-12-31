@@ -453,8 +453,8 @@ window.SCOVER_PICKS = [
   html[data-btn="bd"] body, html[data-btn="bd"] .btn, html[data-btn="bd"] .kw-input { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", system-ui, sans-serif; }
   html[data-btn="bd"] .btn { min-height: 52px; border-radius: 999px; gap: 9px; font-size: 16px; font-weight: 650; letter-spacing: -0.02em; border: 1px solid rgba(255,255,255,.6); -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7); --glow: .22; transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
   html[data-btn="bd"] .btn:active { transform: scale(.96); --glow: .55; transition-duration: .08s; }
-  html[data-btn="bd"] #storeLink:not(.is-off), html[data-btn="bd"] .sv-dock .btn { background: radial-gradient(150px circle at var(--px, 50%) var(--py, 0%), rgba(255,255,255,var(--glow, .22)), transparent 62%), linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0) 52%), var(--sv-gn); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.18); box-shadow: 0 10px 26px -8px rgba(3,199,90,.6), inset 0 -2px 6px rgba(0,0,0,.08); }
-  html[data-btn="bd"] #coupangLink:not(.is-off) { background: radial-gradient(150px circle at var(--px, 50%) var(--py, 0%), rgba(255,255,255,var(--glow, .22)), transparent 62%), linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0) 52%), var(--sv-cp); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.18); box-shadow: 0 10px 26px -8px rgba(218,41,28,.55), inset 0 -2px 6px rgba(0,0,0,.08); }
+  html[data-btn="bd"] #storeLink:not(.is-off) { background: radial-gradient(150px circle at var(--px, 50%) var(--py, 0%), rgba(255,255,255,var(--glow, .22)), transparent 62%), linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0) 52%), var(--sv-gn); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.18); box-shadow: 0 10px 26px -8px rgba(3,199,90,.6), inset 0 -2px 6px rgba(0,0,0,.08); }
+  html[data-btn="bd"] #coupangLink:not(.is-off), html[data-btn="bd"] .sv-dock .btn { background: radial-gradient(150px circle at var(--px, 50%) var(--py, 0%), rgba(255,255,255,var(--glow, .22)), transparent 62%), linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0) 52%), var(--sv-cp); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.18); box-shadow: 0 10px 26px -8px rgba(218,41,28,.55), inset 0 -2px 6px rgba(0,0,0,.08); }
   html[data-btn="bd"] .btn-kakao { background: radial-gradient(150px circle at var(--px, 50%) var(--py, 0%), rgba(255,255,255,var(--glow, .22)), transparent 62%), linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0) 52%), rgba(254,229,0,.95); color: #191919; box-shadow: 0 10px 22px -10px rgba(200,170,0,.7); }
   html[data-btn="bd"] .btn-card, html[data-btn="bd"] .btn-picks, html[data-btn="bd"] .btn-gshop, html[data-btn="bd"] .btn-contact, html[data-btn="bd"] .btn-youtube { background: radial-gradient(150px circle at var(--px, 50%) var(--py, 0%), rgba(255,255,255,var(--glow, .22)), transparent 62%), linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0) 52%), var(--sv-g2); color: var(--sv-g2t); border-color: rgba(184,140,86,.42); box-shadow: 0 6px 18px -6px rgba(184,140,86,.35); }
   html[data-btn="bd"] .btn-contact, html[data-btn="bd"] .btn-youtube { background-color: var(--sv-g3); color: var(--text); }
@@ -471,7 +471,7 @@ html[data-btn="bd"] #storeLink::before, html[data-btn="bd"] #coupangLink::before
   html[data-btn="bd"] #smsLink { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 5.5h15v10.5h-9L5.5 20v-4h-1z'/%3E%3C/svg%3E"); }
   html[data-btn="bd"] a.btn[href^="tel:"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.6 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.1 6.1l1.3-2 4 1.5v3a2 2 0 0 1-2.1 2A16.5 16.5 0 0 1 4.6 5.6a2 2 0 0 1 2-2.1z'/%3E%3C/svg%3E"); }
   html[data-btn="bd"] #refreshBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19.5 12a7.5 7.5 0 1 1-2.2-5.3'/%3E%3Cpath d='M19.5 4v4.5H15'/%3E%3C/svg%3E"); }
-  html[data-btn="bd"] .sv-dock .btn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 8h13l-1 12h-11z'/%3E%3Cpath d='M9 8V7a3 3 0 0 1 6 0v1'/%3E%3C/svg%3E"); flex-direction: row; flex-wrap: wrap; column-gap: 9px; row-gap: 0; }
+  html[data-btn="bd"] .sv-dock .btn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9.5' cy='19.5' r='1.3'/%3E%3Ccircle cx='17.5' cy='19.5' r='1.3'/%3E%3Cpath d='M2.5 3.5h3l2.3 11.5h10.4l2.3-8H6.3'/%3E%3C/svg%3E"); flex-direction: row; flex-wrap: wrap; column-gap: 9px; row-gap: 0; }
   html[data-btn="bd"] .sv-dock .btn::before { align-self: center; }
   html[data-btn="bd"] .sv-dock .sv-dock-sub { flex-basis: 100%; text-align: center; margin-top: -2px; }
   html[data-btn="bd"] .sv-dock { background: linear-gradient(to top, var(--bg) 55%, transparent); }
@@ -525,6 +525,16 @@ html[data-btn="bd"] #storeLink::before, html[data-btn="bd"] #coupangLink::before
     html[data-space] .wrap > .sp-left { grid-column: 1; grid-row: 2 / span 20; position: sticky; top: 20px; display: flex; flex-direction: column; gap: 14px; }
   }
   @media (prefers-reduced-motion: reduce) { html[data-space] .sp-aura i, html[data-space] .sp-device, html[data-space] .sp-scan, html[data-space] .sp-steps .now button::after { animation: none !important; } }
+  /* 결과 카드 창: 가로 화면·PC 버전 사이트에서도 공유·저장·닫기 버튼이 늘 보이게 그림을 화면 높이에 맞춰 줄여요 (2026-12-31 매장 시험) */
+  .card-sheet { padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+  .card-sheet-inner { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y pinch-zoom; }
+  .card-sheet-inner img { width: auto; max-width: 100%; height: auto; max-height: calc(100vh - 250px); max-height: calc(100dvh - 250px); min-width: min(100%, 220px); align-self: center; object-fit: contain; -webkit-user-drag: none; }
+  .card-sheet-inner > .btn { flex-shrink: 0; }
+  @media (orientation: landscape) and (max-height: 820px) {
+    .card-sheet-inner { max-width: 760px; display: grid; grid-template-columns: auto minmax(220px, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 16px; row-gap: 10px; align-items: start; }
+    .card-sheet-inner img { grid-column: 1; grid-row: 1 / span 4; max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px); }
+    .card-sheet-inner > :not(img) { grid-column: 2; }
+  }
 </style>
 </head>
 <body>
@@ -585,6 +595,7 @@ html[data-btn="bd"] #storeLink::before, html[data-btn="bd"] #coupangLink::before
             <option value="아이패드 에어 1세대">아이패드 에어 1세대</option>
           </optgroup>
           <optgroup label="아이패드 미니 (iPad mini)">
+            <option value="아이패드 미니 8세대">아이패드 미니 8세대 (A20 Pro)</option>
             <option value="아이패드 미니 7세대">아이패드 미니 7세대 (A17 Pro)</option>
             <option value="아이패드 미니 6세대">아이패드 미니 6세대</option>
             <option value="아이패드 미니 5세대">아이패드 미니 5세대</option>
@@ -864,6 +875,8 @@ html[data-btn="bd"] #storeLink::before, html[data-btn="bd"] #coupangLink::before
     { kw: '아이패드 에어 13',      label: '아이패드 에어 13 (M2~M4)', w: 1024, h: 1366, hz: 60,  min: 17.4 },
     { kw: '아이패드 에어 11',      label: '아이패드 에어 11 (M2~M4)', w: 820,  h: 1180, hz: 60,  min: 17.4 },
     { kw: '아이패드 11세대',       label: '아이패드 11세대 (A16)',     w: 820,  h: 1180, hz: 60,  min: 18.3 },
+    /* iPad mini (A20 Pro), 2026: 2316×1512 @326ppi → 756×1158 (Apple 지원 문서 149482, 2026-12-31 확인) */
+    { kw: '아이패드 미니 8세대',    label: '아이패드 미니 8세대 (A20 Pro)', w: 756, h: 1158, hz: 120, p3: 1 },
     { kw: '아이패드 미니 7세대',    label: '아이패드 미니 7세대',        w: 744,  h: 1133, hz: 60,  min: 18 },
     { kw: '아이패드 프로 12.9',    label: '아이패드 프로 12.9 (3~6세대)', w: 1024, h: 1366, hz: 120, min: 12.1 },
     { kw: '아이패드 프로 11',      label: '아이패드 프로 11 (1~4세대)',  w: 834,  h: 1194, hz: 120, min: 12.1 },
@@ -913,6 +926,42 @@ html[data-btn="bd"] #storeLink::before, html[data-btn="bd"] #coupangLink::before
     x800: '갤럭시탭 S8+', x806: '갤럭시탭 S8+ 5G',
     x700: '갤럭시탭 S8', x706: '갤럭시탭 S8 5G'
   };
+
+  /* ---------- 갤럭시탭 화면 크기 (PC 버전 사이트로 열려 모델 번호가 안 올 때 후보 좁히기) ----------
+     실제 화면 화소 = screen × devicePixelRatio. 삼성 공식 사양 기준(S12는 삼성 뉴스룸 2026-12-31 확인). */
+  const GTAB_SCREENS = [
+    { px: [2960, 1848], keys: ['x940', 'x930', 'x920', 'x910', 'x900'] },   // 14.6형 울트라
+    { px: [2880, 1800], keys: ['x620'] },                                   // 13.1형 S10 FE+
+    { px: [2800, 1752], keys: ['x840', 'x820', 'x810', 'x800'] },           // 12.4~12.6형 플러스
+    { px: [2560, 1600], keys: ['x730', 'x710', 'x700', 'x610'] },           // 11형 기본, 12.4형 S9 FE+
+    { px: [2304, 1440], keys: ['x520', 'x510'] },                           // 10.9형 FE
+    { px: [2112, 1320], keys: ['x400'] }                                    // 10.9형 S10 라이트
+  ];
+  function gtabCandidates() {
+    const r = window.devicePixelRatio || 1;
+    const a = Math.round(screen.width * r), b = Math.round(screen.height * r);
+    const L = Math.max(a, b), S = Math.min(a, b);
+    if (!L || !S) return [];
+    const near = (x, y) => Math.abs(x - y) / y <= 0.03;
+    const g = GTAB_SCREENS.find((e) => near(L, e.px[0]) && near(S, e.px[1]));
+    info.tabScreenPx = `${L} x ${S}` + (g ? ' (표와 일치)' : ' (표에 없음)');
+    return g ? g.keys.map((k) => ({ kw: k, label: TAB_NAMES[k] })) : [];
+  }
+
+  /* ---------- 한 번 찾은 기종 기억 (이 기기 안에만 저장, 서버로 보내지 않아요) ---------- */
+  const SAVE_KEY = 'scover_device_v1', SAVE_DAYS = 90;
+  function saveDevice(kw, title) {
+    if (!kw || !title) return;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ kw: String(kw).slice(0, 60), title: String(title).slice(0, 80), t: Date.now() })); } catch (e) {}
+  }
+  function loadDevice() {
+    try {
+      const v = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      if (v && v.kw && v.title && Date.now() - (v.t || 0) < SAVE_DAYS * 864e5) return v;
+    } catch (e) {}
+    return null;
+  }
+  function forgetDevice() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 
   /* ---------- 샤오미·레드미·포코 (모델 코드 → 제품 이름) ----------
      출처: KHwang9883/MobileModels (brands/xiaomi_en.md), 2026-12-13 기준.
@@ -1280,7 +1329,7 @@ html[data-btn="bd"] #storeLink::before, html[data-btn="bd"] #coupangLink::before
   let lastTracked = '', trackTimer = null;
   function trackCheck(title, badgeText) {
     const [nm, code] = splitTitle(title);
-    const method = /선택/.test(badgeText) ? 'pick' : /번호/.test(badgeText) ? 'typed' : 'auto';
+    const method = /지난번/.test(badgeText) ? 'saved' : /선택/.test(badgeText) ? 'pick' : /번호/.test(badgeText) ? 'typed' : 'auto';
     const key = method + '|' + title;
     clearTimeout(trackTimer);
     trackTimer = setTimeout(() => {
@@ -1337,11 +1386,13 @@ html[data-btn="bd"] #storeLink::before, html[data-btn="bd"] #coupangLink::before
     if (XIAOMI_KO_SET.has(kw) && info.detectedModel && info.detectedModel !== '-') {
       setHero('badge', '기종 선택 완료', `${kw} (${info.detectedModel.toUpperCase()})`,
         `모델 코드 ${info.detectedModel} 기기로 ${kw}를 고르셨어요. 아래 버튼이 준비됐어요.`);
+      saveDevice(kw, state.cardLabel);
       debugRender();
       return;
     }
     setHero('badge', '기종 선택 완료', nm,
       '선택하신 기종으로 아래 버튼이 준비됐어요. 맞는지 한 번 더 확인하시려면 설정에서 모델명을 봐 주세요.');
+    if (state.kind !== 'other') saveDevice(kw, nm);
     debugRender();
   }
 
@@ -1373,7 +1424,7 @@ html[data-btn="bd"] #storeLink::before, html[data-btn="bd"] #coupangLink::before
       $(isPad ? 'ipadPicks' : 'iphonePicks').classList.add('show');
       if (!state.picked) {
         setHero('badge warn', `${name} 접속 확인`, isPad ? 'iPad' : 'iPhone',
-          `${nameT} 보안 정책상 세부 기종이 자동으로 표시되지 않아요. 아래에서 기종을 선택하거나 직접 입력해 주세요.`);
+          `${nameT} 웹에서 정확한 기종을 알려주지 않아요. 아래에서 내 기종을 고르거나 직접 입력해 주세요.`);
       }
     }
     $(isPad ? 'ipadSelectLabel' : 'iphoneSelectLabel').textContent = res.main.length
@@ -1500,6 +1551,15 @@ html[data-btn="bd"] #storeLink::before, html[data-btn="bd"] #coupangLink::before
       $('xiaomiSelectWrap').classList.add('show');
       $('galaxyGuide').style.display = 'block';
       $('galaxyTabTip').style.display = 'block';
+      const tabs = gtabCandidates();
+      info.candidates = tabs.map((c) => c.kw);
+      if (tabs.length) {
+        renderCandidates(tabs, [], tabs.length === 1
+          ? '화면 크기로 찾은 갤럭시탭이에요. 맞으면 눌러 주세요.'
+          : `화면 크기로 좁힌 갤럭시탭 후보 ${tabs.length}개예요. 내 기종을 눌러 주세요.`);
+        setHero('badge warn', '태블릿 접속 확인', '안드로이드 태블릿',
+          '태블릿이 PC 버전 사이트로 열려서 모델 번호가 오지 않았어요. 화면 크기로 갤럭시탭 후보를 좁혔어요. 아래에서 내 기종을 눌러 주세요.');
+      }
     } else if (isAndroid) {
       state.kind = 'android-nomodel';
       info.classified = 'Android (모델 없음)';
@@ -1513,6 +1573,21 @@ html[data-btn="bd"] #storeLink::before, html[data-btn="bd"] #coupangLink::before
       info.classified = touch > 0 ? '터치 PC 또는 알 수 없는 기기' : 'PC';
       setHero('badge warn', '직접 입력 필요', '모델명 자동 확인 불가',
         '기기 보안 설정으로 모델명이 보이지 않아요. 아래 입력창에 기종(예: s24, x940, 아이폰15)을 직접 적어 주세요.');
+    }
+    if (state.kind === 'android') {
+      saveDevice(state.picked, state.cardLabel);
+    } else if (state.kind !== 'other') {
+      // 이번에 모델 번호가 안 왔으면, 이 기기에서 전에 찾은 기종을 그대로 보여줘요
+      const sv = loadDevice();
+      if (sv) {
+        state.picked = sv.kw;
+        $('kwInput').value = sv.kw;
+        updateStoreTarget(sv.kw);
+        markActive(sv.kw);
+        info.restored = sv.title;
+        setHero('badge', '지난번 확인한 기종', sv.title,
+          '이 기기에서 전에 찾은 기종이에요. 다른 기종이면 아래 "기기 다시 확인하기"를 눌러 주세요.');
+      }
     }
     debugRender();
   }
@@ -1596,6 +1671,7 @@ html[data-btn="bd"] #storeLink::before, html[data-btn="bd"] #coupangLink::before
     const lb = labelFor(val);
     if (!lb) { state.cardLabel = null; updateCardBtn(); }
     if (lb) setHero('badge', '모델 번호 확인', lb, '입력하신 모델 번호로 찾았어요. 아래 버튼을 누르면 이 기종 상품이 열립니다.');
+    if (lb && state.kind !== 'other') saveDevice(val, lb);
   });
   ['storeLink', 'coupangLink'].forEach((id) => {
     $(id).addEventListener('click', (e) => {
@@ -1833,7 +1909,7 @@ html[data-btn="bd"] #storeLink::before, html[data-btn="bd"] #coupangLink::before
     }
   });
 
-  $('refreshBtn').addEventListener('click', detect);
+  $('refreshBtn').addEventListener('click', () => { forgetDevice(); detect(); });
   $('refreshBtn').addEventListener('click', () => track('recheck_click'));
 
   detect();
@@ -1860,16 +1936,16 @@ html[data-btn="bd"] #storeLink::before, html[data-btn="bd"] #coupangLink::before
     b.style.setProperty('--px', (e.clientX - r.left) + 'px'); b.style.setProperty('--py', (e.clientY - r.top) + 'px');
     if (!b.classList.contains('is-off') && /btn-(store|coupang|kakao)/.test(b.className) && navigator.vibrate) { try { navigator.vibrate(8); } catch (x) {} }
   }, {passive: true});
-  /* 하단 고정 버튼: 기종이 정해졌고, 원래 스토어 버튼이 화면 밖일 때만 */
-  var store = document.getElementById('storeLink'); if (!store || !window.IntersectionObserver) return;
+  /* 하단 고정 버튼(쿠팡, 로그인 없이 보임): 기종이 정해졌고, 원래 쿠팡 버튼이 화면 밖일 때만 */
+  var store = document.getElementById('coupangLink'); if (!store || !window.IntersectionObserver) return;
   var dock = document.createElement('div'); dock.className = 'sv-dock'; dock.setAttribute('aria-hidden', 'true');
-  dock.innerHTML = '<a class="btn btn-store" href="#" tabindex="-1"><span>내 기종 케이스 보러 가기 ›</span><span class="sv-dock-sub">네이버 스마트스토어 · 에스커버 공식</span></a>';
+  dock.innerHTML = '<a class="btn btn-coupang" href="#" tabindex="-1"><span>쿠팡에서 내 기종 케이스 보기 ›</span><span class="sv-dock-sub">로그인 없이 바로 볼 수 있어요 · 에스커버 공식</span></a>';
   document.body.appendChild(dock);
   var inView = true, hasLabel = false;
   function sync(){ var on = document.documentElement.hasAttribute('data-btn') && !window.__svDockOff && !inView && !store.classList.contains('is-off') && store.href; dock.classList.toggle('show', !!on); }
   new IntersectionObserver(function(en){ inView = en[0].isIntersecting || en[0].boundingClientRect.top < 0; sync(); }).observe(store);
   new MutationObserver(sync).observe(store, {attributes: true, attributeFilter: ['class', 'href']});
-  dock.querySelector('a').addEventListener('click', function(e){ e.preventDefault(); try { if (window.scoverTrack) window.scoverTrack('dock_click', {}); } catch (x) {} store.click(); });
+  dock.querySelector('a').addEventListener('click', function(e){ e.preventDefault(); try { if (window.scoverTrack) window.scoverTrack('dock_click', {store: 'coupang'}); } catch (x) {} store.click(); });
   window.__svDockSync = sync;
 })();
 (function(){
